@@ -159,7 +159,8 @@ COSTATS_VORA = {"NE": ("dreta", "dalt"), "SE": ("dreta", "baix"), "SO": ("esquer
 ZONES_UI = [(0.0, 0.0, 0.14, 0.25), (0.80, 0.0, 1.0, 0.20), (0.0, 0.74, 0.13, 1.0), (0.85, 0.70, 1.0, 1.0)]
 dolents = set()          # punts que han donat "zona vermella" en aquesta batalla
 prof_bona = {}           # per cada costat, a quina profunditat ha funcionat l'últim toc
-PROFUNDITATS = (-0.03, -0.01, 0.01, 0.03, 0.05, 0.075, 0.10, 0.13, 0.16)
+PROFUNDITATS = (-0.03, -0.01, 0.01, 0.03, 0.05, 0.075, 0.10, 0.13, 0.16, 0.20, 0.24, 0.28)
+bons = {}                # punts on ja ha funcionat un toc en aquesta batalla (per costat)
 
 
 def candidats(costat):
@@ -243,6 +244,7 @@ def llencar_tropes(s, costat, n, t0, t1):
                 base = ara
                 posades += 1
                 prof_bona[costat] = c[1]
+                bons.setdefault(costat, []).append(c)
                 break
             dolents.add(clau)
             if slot_buit(s):
@@ -290,7 +292,10 @@ def barra_vida(s):
 def llencar_setge(s, costat, t):
     """Com una tropa més: UN clic al slot i tocar el mapa. Està llençada quan surt la barra de vida.
     Mai tornem a tocar el slot un cop llençada (activaria la seva habilitat i explotaria)."""
-    cands = [c for c in ordenar(candidats(costat), costat, t) if (costat, c[0], c[1]) not in dolents][:24]
+    # primer els punts on ja ha caigut algun drac (segur que són vàlids), després la resta
+    previs = sorted(bons.get(costat, []), key=lambda c: abs(c[0] - t))
+    cands = previs[:8] + [c for c in ordenar(candidats(costat), costat, t)
+                          if (costat, c[0], c[1]) not in dolents and c not in previs][:24]
     for i, c in enumerate(cands):
         if barra_vida(s):
             log(f"   {s['nom']} llençada")
@@ -371,6 +376,7 @@ OPOSAT = {"NE": "SO", "SO": "NE", "SE": "NO", "NO": "SE"}
 
 def executar_atac(costat, an, fons):
     dolents.clear()          # la zona vermella canvia a cada base; la profunditat bona no
+    bons.clear()
     # Objectiu: creuar tota la base fins al costat oposat (per al 100%), passant pel nucli
     if an.get("costats", {}).get(costat, {}).get("objectiu"):
         obj = an["costats"][costat]["objectiu"]

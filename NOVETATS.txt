@@ -1,3 +1,7 @@
+1.0.8
+- Màquina de setge: es llença als punts on ja han caigut els dracs (segur que són vàlids).
+- Busca la zona de desplegament més endins (mapes amb decorat diferent).
+
 1.0.7
 - Si deixa de veure els dracs, continua seguint el camí previst i gasta les fúries i congelacions (abans les guardava).
 
