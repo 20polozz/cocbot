@@ -252,10 +252,10 @@ def llencar_tropes(s, costat, n, t0, t1):
         if slot_buit(s):
             break
     # si encara en queden (en tenia més de les que deia el config), les posem als punts bons
-    bons = [c for c in cands if (costat, c[0], c[1]) not in dolents]
+    valids = [c for c in cands if (costat, c[0], c[1]) not in dolents]
     k = 0
-    while bons and not slot_buit(s) and k < 30:
-        clic(*bons[k % len(bons)][2], jitter=0.004)
+    while valids and not slot_buit(s) and k < 30:
+        clic(*valids[k % len(valids)][2], jitter=0.004)
         dormir(0.08)
         k += 1
     return posades
@@ -827,6 +827,8 @@ def bucle():
                 for l in traceback.format_exc().splitlines():
                     log("   " + l)
                 resultat = "error"
+                fase("Esperant el final de la batalla")
+                esperar_final(200)          # la batalla continua: esperem el botó VOLVER
             if resultat == "saltada":
                 saltades += 1
                 dormir(1)

@@ -1,3 +1,7 @@
+1.0.9
+- Corregit un error de la 1.0.8 que aturava l'atac just després dels herois.
+- Si hi ha un error a mig atac, espera el final de la batalla en lloc de prémer ESC.
+
 1.0.8
 - Màquina de setge: es llença als punts on ja han caigut els dracs (segur que són vàlids).
 - Busca la zona de desplegament més endins (mapes amb decorat diferent).
