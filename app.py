@@ -179,6 +179,7 @@ def estat(des_de):
         "millor": max(danys) if danys else None,
         "dany": e.get("dany"), "estrelles": e.get("estrelles"), "inici": e.get("inici"), "ara": time.time(),
         "base": e.get("base"), "exercit": e.get("exercit") or [],
+        "objectiu": bot.cfg.get("objectiu", {"mode": "estrelles"}).get("mode", "estrelles"),
         "joc": joc, "ia": os.path.exists(visio.FITXER_MODEL),
         "registre": [l for l in registre if l["id"] > des_de],
     }
@@ -200,10 +201,21 @@ def config_publica():
         "costat_atac": c.get("costat_atac", "SE"), "interval_furia": c.get("interval_furia", 8),
         "espera_embut": c.get("espera_embut", 1.5), "zoom": c.get("zoom", {}), "ui": c.get("ui", {}),
         "llindar": c.get("llindar", 0.8), "finestra": c.get("finestra"),
+        "objectiu": c.get("objectiu", {"mode": "estrelles", "logros": [], "logros_minim": 2}),
+        "opcions_logros": bot.OBJECTIUS_LOGROS,
     }
 
 
 def desar_config_ui(dades):
+    o = dades.get("objectiu")
+    if isinstance(o, dict):
+        mode = o.get("mode") if o.get("mode") in ("estrelles", "boti", "logros") else "estrelles"
+        logros = [x for x in o.get("logros", []) if x in bot.OBJECTIUS_LOGROS]
+        try:
+            minim = max(1, min(10, int(o.get("logros_minim", 2))))
+        except (TypeError, ValueError):
+            minim = 2
+        bot.cfg["objectiu"] = {"mode": mode, "logros": logros, "logros_minim": minim}
     for claus, tipus in CLAUS_CONFIG.items():
         v = dades
         try:

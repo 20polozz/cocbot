@@ -92,6 +92,19 @@ header h2{font-family:var(--display);font-size:26px;letter-spacing:.5px;font-wei
 .btn.purple{background:linear-gradient(180deg,var(--elx1),var(--elx2));color:#2d0047;border-color:#e9a2ff}
 .btn[disabled]{opacity:.4;pointer-events:none}
 
+/* objectiu */
+.obj{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.obj .lbl{font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:9px}
+.objseg{display:flex;gap:8px;flex-wrap:wrap}
+.objseg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;background:#1a2238;border:1px solid #27324f;font-weight:700;font-size:13.5px;transition:.15s}
+.objseg button:hover{background:#212b47}
+.objseg button.on{background:linear-gradient(180deg,var(--gold1),var(--gold2));color:#4a2600;border-color:#ffcf5a}
+.logros{display:none;flex-wrap:wrap;gap:7px;margin-top:11px}
+.logros.on{display:flex}
+.logros label{cursor:pointer;display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:#151d31;border:1px solid #27324f;font-size:12.5px;font-weight:600;color:#c9d2ea;user-select:none}
+.logros input{accent-color:#ffb21e}
+.logros label.on{border-color:#ffcf5a;background:rgba(255,178,30,.12);color:var(--gold1)}
+
 /* anell de destrucció */
 .ring{position:relative;width:170px;height:170px;margin:auto}
 .ring svg{transform:rotate(-90deg)}
@@ -253,6 +266,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
                 <button class="btn red" id="btnAturar" disabled><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Aturar</button>
                 <button class="btn" id="btnAnalitzar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Analitzar base</button>
               </div>
+              <div class="obj">
+                <div class="lbl">Objectiu de la sessió</div>
+                <div class="objseg" id="objSeg">
+                  <button data-m="estrelles">⭐ 3 estrelles</button>
+                  <button data-m="boti">💰 Botí</button>
+                  <button data-m="logros">🏆 Logros</button>
+                </div>
+                <div class="logros" id="logros"></div>
+              </div>
             </div>
           </div>
           <div class="card">
@@ -402,7 +424,7 @@ function pintarEstat(){
   $('#btnPausa').disabled=!marxa;$('#btnAturar').disabled=!marxa;$('#btnAnalitzar').disabled=marxa;
   $('#btnPausa span').textContent=pausa?'Continuar':'Pausa';
   $('#fase').textContent=marxa?st.fase:(st.atacs?'Sessió acabada':'Preparat per atacar');
-  $('#faseSub').textContent=marxa?(pausa?'Prem Continuar (o F10) per seguir.':'No toquis el ratolí. Prem F10 per veure CocBot o F12 per aturar.'):(st.joc?'Deixa el joc al poble i prem INICIAR.':'Obre el Clash of Clans a pantalla completa (F11).');
+  $('#faseSub').textContent=marxa?(pausa?'Prem Continuar (o F10) per seguir.':'No toquis el ratolí. Prem F10 per veure CocBot o F12 per aturar.'):(!st.joc?'Obre el Clash of Clans a pantalla completa (F11).':(objCfg?DESC_OBJ[objCfg.mode]:'Deixa el joc al poble i prem INICIAR.'));
   if(st.inici&&marxa){const s=Math.floor(st.ara-st.inici);$('#temps').textContent=[s/3600,s%3600/60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')}
   $('#sAtacs').textContent=st.atacs;$('#sSalt').textContent=st.saltades;$('#sOr').textContent=curt(st.or);$('#sElx').textContent=curt(st.elixir);
   $('#sMitja').textContent=st.dany_mitja==null?'—':st.dany_mitja+'%';$('#sMillor').textContent=st.millor==null?'—':st.millor+'%';
@@ -480,6 +502,24 @@ $('#btnReset').onclick=carregarConfig;
 $('#btnDesar').onclick=async()=>{const d={};CAMPS.forEach(([c,o,k,f,inv])=>set(d,k,Number(inv?100-$('#'+c).value:$('#'+c).value)));
   d.costat_atac=($('#cCostat button.on')||{}).dataset?.v||'SE';d.costat_aleatori=$('#cAleat').checked;set(d,['ui','sempre_visible'],$('#cVisible').checked);
   const r=await api('/api/config',d);toast(r.ok?'Ajustos desats ✓':'No s\'han pogut desar',r.ok?'ok':'err')};
+
+/* objectiu */
+let objCfg=null;
+const DESC_OBJ={estrelles:'Busca bases on es pot fer el 100% i ataca pel costat que ho fa més fàcil.',boti:'Busca bases amb molt de botí; no cal que siguin de 3 estrelles.',logros:'Busca bases amb els edificis que marquis i ataca pel costat on n\'hi ha més.'};
+async function carregarObjectiu(){const c=await api('/api/config');objCfg=c.objectiu;const op=c.opcions_logros||{};
+  $('#logros').innerHTML=Object.entries(op).map(([k,v])=>`<label data-k="${k}"><input type="checkbox" value="${k}">${v[0].toUpperCase()+v.slice(1)}</label>`).join('')+
+    `<label style="cursor:default">Mínim per base <input type="number" id="logMin" min="1" max="10" style="width:46px;background:#0b1020;color:#fff;border:1px solid #2b3658;border-radius:7px;padding:2px 5px"></label>`;
+  pintarObjectiu();
+  $$('#logros input[type=checkbox]').forEach(i=>i.onchange=()=>{objCfg.logros=$$('#logros input[type=checkbox]:checked').map(x=>x.value);desarObjectiu()});
+  $('#logMin').onchange=()=>{objCfg.logros_minim=Number($('#logMin').value)||2;desarObjectiu()}}
+function pintarObjectiu(){if(!objCfg)return;$$('#objSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===objCfg.mode));
+  $('#logros').classList.toggle('on',objCfg.mode==='logros');
+  $$('#logros label[data-k]').forEach(l=>{const on=(objCfg.logros||[]).includes(l.dataset.k);l.classList.toggle('on',on);l.querySelector('input').checked=on});
+  if($('#logMin'))$('#logMin').value=objCfg.logros_minim||2;
+  if(!st.en_marxa)$('#faseSub').textContent=DESC_OBJ[objCfg.mode]}
+async function desarObjectiu(){pintarObjectiu();await api('/api/config',{objectiu:objCfg})}
+$$('#objSeg button').forEach(b=>b.onclick=()=>{objCfg.mode=b.dataset.m;desarObjectiu();toast('Objectiu: '+b.textContent.trim(),'ok')});
+carregarObjectiu();
 
 /* actualitzacions */
 async function comprovarUpd(manual){const r=await api('/api/versio');

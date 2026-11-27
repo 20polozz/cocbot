@@ -1,3 +1,7 @@
+1.1.0
+- NOU: Objectiu de la sessió al Tauler: 3 estrelles, Botí o Logros.
+  Amb Logros tries els edificis (morters, ballestes, infernals, àguiles, catapultes, torres d'encanteris...) i busca bases que en tinguin i ataca pel costat on n'hi ha més.
+
 1.0.9
 - Corregit un error de la 1.0.8 que aturava l'atac just després dels herois.
 - Si hi ha un error a mig atac, espera el final de la batalla en lloc de prémer ESC.

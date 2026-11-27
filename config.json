@@ -238,5 +238,17 @@
   "actualitzacions": {
     "repo": "20polozz/cocbot",
     "branca": "main"
+  },
+  "objectiu": {
+    "mode": "estrelles",
+    "logros": [
+      "Mortar",
+      "Xbow",
+      "Inferno",
+      "Eagle",
+      "Scattershot",
+      "spell-tower"
+    ],
+    "logros_minim": 2
   }
 }

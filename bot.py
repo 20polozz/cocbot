@@ -589,28 +589,78 @@ def desar_historial(h):
 historial = carregar_historial()
 
 
+OBJECTIUS_LOGROS = {"Mortar": "morters", "Xbow": "ballestes", "Inferno": "torres infernals",
+                    "Eagle": "àguiles", "Scattershot": "catapultes", "spell-tower": "torres d'encanteris",
+                    "AD": "defenses aèries", "WizzTower": "torres de mag", "AirSweeper": "escombradores",
+                    "monolith": "monòlits", "BombTower": "torres bomba", "Canon": "canons"}
+
+
+def objectiu():
+    o = cfg.get("objectiu", {})
+    return o.get("mode", "estrelles"), o.get("logros", []), o.get("logros_minim", 2)
+
+
+def objectius_al_cami(an, costat, classes):
+    """Quants edificis de les classes buscades queden a prop del camí d'aquest costat."""
+    if not an.get("defenses"):
+        return 0
+    entrada = visio.mig(cfg["linies"][costat])
+    sortida = visio.mig(cfg["linies"][OPOSAT[costat]])
+    nucli = an.get("nucli") or tuple(cfg["centre"])
+    n = 0.0
+    for d in an["defenses"]:
+        if d["classe"] in classes:
+            dd = min(visio.dist_segment((d["x"], d["y"]), entrada, nucli)[0],
+                     visio.dist_segment((d["x"], d["y"]), nucli, sortida)[0])
+            n += 1.0 if dd < 0.18 else 0.4      # els de lluny potser també hi arriben
+    return n
+
+
 def valorar(an):
-    """Retorna (atacar?, costat, text explicatiu)."""
+    """Retorna (atacar?, costat, text explicatiu, motius) segons l'objectiu triat."""
     d = cfg.get("decisio", {})
+    mode, classes, minim_logros = objectiu()
     oro, eli, fosc = an["boti"]
     motius = []
     boti_ok = True
-    if oro is not None and eli is not None:
+    boti_minim = d.get("boti_minim", 600000)
+    if mode == "boti":
+        boti_minim = int(boti_minim * 1.6)
+    elif mode == "logros":
+        boti_minim = 0
+    if oro is not None and eli is not None and boti_minim:
         total = oro + eli
-        boti_ok = total >= d.get("boti_minim", 600000)
+        boti_ok = total >= boti_minim
         if not boti_ok:
-            motius.append(f"poc botí ({num(total)} < {num(d.get('boti_minim', 600000))})")
+            motius.append(f"poc botí ({num(total)} < {num(boti_minim)})")
     costat = cfg.get("costat_atac", "SE")
     estimacio = "sense IA (només miro el botí)"
     dificultat_ok = True
+    logros_ok = True
     if an.get("millor"):
         costat = an["millor"]
+        if mode == "logros" and classes:
+            # triem el costat que passa per més edificis dels que vols, sense que sigui un suïcidi
+            puntuacio = {c: v["amenaca"] - 2.5 * objectius_al_cami(an, c, classes) for c, v in an["costats"].items()}
+            costat = min(puntuacio, key=puntuacio.get)
+            hi_ha = sum(1 for x in an["defenses"] if x["classe"] in classes)
+            noms = ", ".join(f"{sum(1 for x in an['defenses'] if x['classe'] == c)} {OBJECTIUS_LOGROS.get(c, c)}"
+                             for c in classes if any(x["classe"] == c for x in an["defenses"]))
+            log(f"   Logros: {noms or 'cap edifici dels que busques'}")
+            logros_ok = hi_ha >= minim_logros
+            if not logros_ok:
+                motius.append(f"només {hi_ha} edificis dels que busques (mínim {minim_logros})")
         am = an["costats"][costat]["amenaca"]
         anteriors = [x for x in historial[-60:] if x is not None]
         n_apr = d.get("bases_aprenentatge", 5)
+        perc_max = d.get("percentil_maxim", 40)
+        if mode == "boti":
+            perc_max = min(90, perc_max + 25)      # per al botí no cal 3 estrelles
+        elif mode == "logros":
+            perc_max = min(90, perc_max + 15)
         if len(anteriors) >= n_apr:
             percentil = sum(1 for x in anteriors if x < am) / len(anteriors) * 100
-            dificultat_ok = percentil <= d.get("percentil_maxim", 40)
+            dificultat_ok = percentil <= perc_max
             if percentil <= 20:
                 estimacio = "MOLT BONA (3 estrelles possibles)"
             elif percentil <= 40:
@@ -619,16 +669,20 @@ def valorar(an):
                 estimacio = "NORMAL (2 estrelles)"
             else:
                 estimacio = "DIFÍCIL (1-2 estrelles)"
-            estimacio += f"  [perill {am}: més fàcil que el {100 - percentil:.0f}% de les bases vistes; ataco si és més fàcil que el {100 - d.get('percentil_maxim', 35)}%]"
+            estimacio += f"  [perill {am}: més fàcil que el {100 - percentil:.0f}% de les bases vistes; ataco si és més fàcil que el {100 - perc_max}%]"
         else:
             dificultat_ok = am <= d.get("amenaca_maxima", 5.0)
             estimacio = ("BONA" if dificultat_ok else "DIFÍCIL") + \
                 f"  (perill {am} / màx {d.get('amenaca_maxima', 5.0)}; aprenent: {len(anteriors)}/{n_apr} bases)"
-        historial.append(am)
+        historial.append(an["costats"][an["millor"]]["amenaca"])
         desar_historial(historial)
         if not dificultat_ok:
-            motius.append("base massa forta per al costat més feble")
-    return boti_ok and dificultat_ok, costat, estimacio, motius
+            motius.append("base massa forta")
+    elif mode == "logros":
+        motius.append("sense IA no puc veure els edificis")
+    nom_mode = {"estrelles": "3 estrelles", "boti": "botí", "logros": "logros"}.get(mode, mode)
+    estimacio = f"[{nom_mode}] " + estimacio
+    return boti_ok and dificultat_ok and logros_ok, costat, estimacio, motius
 
 
 def mostrar_analisi(an, costat, estimacio):
