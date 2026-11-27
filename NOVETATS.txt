@@ -1,3 +1,6 @@
+1.0.2
+- La finestra de CocBot ja no ofereix traduir la pàgina.
+
 1.0.1
 - Tret el botó "Entrenar la IA": la IA ja ve entrenada i les millores arribaran amb Actualitzar.
 

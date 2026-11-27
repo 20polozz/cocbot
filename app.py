@@ -365,13 +365,40 @@ def obrir_finestra(url):
               os.path.expandvars(r"%ProgramFiles%\Google\Chrome\Application\chrome.exe"),
               os.path.expandvars(r"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe")]
     perfil = os.path.join(BASE, "analisi", "perfil_finestra")
+    desactivar_traductor(perfil)
     for c in camins:
         if os.path.exists(c):
             return subprocess.Popen([c, f"--app={url}", f"--user-data-dir={perfil}", "--window-size=1380,880",
-                                     "--no-first-run", "--no-default-browser-check", "--disable-features=Translate"])
+                                     "--lang=ca", "--no-first-run", "--no-default-browser-check",
+                                     "--disable-translate", "--disable-sync", "--disable-extensions",
+                                     "--disable-features=Translate,TranslateUI,msEdgeTranslate,msUndersideButton,msEdgeSidebarV2"])
     import webbrowser
     webbrowser.open(url)
     return None
+
+
+def desactivar_traductor(perfil):
+    """Desa a les preferències de la finestra que no ofereixi traduir la pàgina."""
+    try:
+        carpeta = os.path.join(perfil, "Default")
+        os.makedirs(carpeta, exist_ok=True)
+        fitxer = os.path.join(carpeta, "Preferences")
+        try:
+            with open(fitxer, encoding="utf-8") as f:
+                pref = json.load(f)
+        except Exception:
+            pref = {}
+        pref.setdefault("translate", {})["enabled"] = False
+        pref.setdefault("translate_blocked_languages", [])
+        for l in ("ca", "es", "en"):
+            if l not in pref["translate_blocked_languages"]:
+                pref["translate_blocked_languages"].append(l)
+        pref.setdefault("intl", {})["accept_languages"] = "ca,es,en"
+        pref.setdefault("browser", {})["has_seen_welcome_page"] = True
+        with open(fitxer, "w", encoding="utf-8") as f:
+            json.dump(pref, f)
+    except Exception:
+        pass
 
 
 def vigilar():
