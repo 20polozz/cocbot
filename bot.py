@@ -278,34 +278,26 @@ def llencar_un(s, costat, t, rapid=False):
 
 
 def llencar_setge(s, costat, t):
-    """La màquina de setge sense tropes del castell mostra un avís en seleccionar-la.
-    Provem diverses maneres de seleccionar-la: clic, doble clic i la tecla (Z)."""
-    abans = retall_slot(s)
-    maneres = [("clic", 1), ("clic", 2), ("tecla", 1), ("tecla", 2)]
-    for manera, vegades in maneres:
-        dormir(0)
-        fin.activar()
-        for _ in range(vegades):
-            if manera == "tecla" and s.get("tecla"):
-                pyautogui.press(s["tecla"])
-            else:
-                clicar(fin, *s["pos"], jitter=0.002)
-            dormir(0.45)
-        for i, c in enumerate(ordenar(candidats(costat), costat, t)[:6]):
-            if (costat, c[0], c[1]) in dolents:
-                continue
-            if i % 2 == 0:
-                clic(*c[2])
-            else:                                   # toc llarg, per si de cas
-                fin.activar()
-                pyautogui.moveTo(*fin.a_pantalla(*c[2]))
-                pyautogui.mouseDown()
-                time.sleep(0.35)
-                pyautogui.mouseUp()
+    """La màquina de setge es llença com una tropa més: seleccionar el slot i tocar el mapa.
+    Només la donem per llençada quan el slot queda GRIS (el que ha canviat en seleccionar-la no compta)."""
+    triar_slot(s)
+    dormir(0.3)
+    provats = 0
+    for c in ordenar(candidats(costat), costat, t):
+        if (costat, c[0], c[1]) in dolents:
+            continue
+        provats += 1
+        if provats > 30:
+            break
+        if provats % 8 == 0:                     # per si s'ha deseleccionat (avís de castell buit)
+            triar_slot(s)
             dormir(0.3)
-            if ha_canviat(retall_slot(s), abans, 18):
-                log(f"   {s['nom']} llençada ({manera} x{vegades})")
-                return True
+        clic(*c[2])
+        dormir(0.35)
+        if slot_buit(s):
+            prof_bona[costat] = c[1]
+            log(f"   {s['nom']} llençada")
+            return True
     log(f"   {s['nom']}: no l'he pogut llençar")
     return False
 
