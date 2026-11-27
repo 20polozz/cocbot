@@ -1,3 +1,6 @@
+1.0.5
+- Màquina de setge: prova clic, tecla Z, doble clic i toc llarg per seleccionar-la, i comprova dues vegades que s'hagi gastat.
+
 1.0.4
 - La màquina de setge es llença com una tropa més i només es dona per llençada quan el slot queda gris.
 

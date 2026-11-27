@@ -277,28 +277,49 @@ def llencar_un(s, costat, t, rapid=False):
     return False
 
 
+def _gastat(s):
+    """Slot gris dues vegades seguides (per no confondre's amb efectes de la pantalla)."""
+    if not slot_buit(s):
+        return False
+    dormir(0.4)
+    return slot_buit(s)
+
+
 def llencar_setge(s, costat, t):
-    """La màquina de setge es llença com una tropa més: seleccionar el slot i tocar el mapa.
-    Només la donem per llençada quan el slot queda GRIS (el que ha canviat en seleccionar-la no compta)."""
-    triar_slot(s)
-    dormir(0.3)
-    provats = 0
-    for c in ordenar(candidats(costat), costat, t):
-        if (costat, c[0], c[1]) in dolents:
-            continue
-        provats += 1
-        if provats > 30:
-            break
-        if provats % 8 == 0:                     # per si s'ha deseleccionat (avís de castell buit)
-            triar_slot(s)
-            dormir(0.3)
-        clic(*c[2])
-        dormir(0.35)
-        if slot_buit(s):
-            prof_bona[costat] = c[1]
-            log(f"   {s['nom']} llençada")
-            return True
-    log(f"   {s['nom']}: no l'he pogut llençar")
+    """La màquina de setge es llença com una tropa més. Si va sense tropes del castell,
+    el joc mostra un avís en tocar-la i pot no quedar seleccionada: provem diverses maneres."""
+    def seleccionar(manera):
+        fin.activar()
+        x, y = fin.a_pantalla(*s["pos"])
+        if manera == "clic":
+            pyautogui.click(x, y)
+        elif manera == "tecla":
+            pyautogui.press((s.get("tecla") or "z").lower())
+        elif manera == "doble":
+            pyautogui.click(x, y)
+            time.sleep(0.5)
+            pyautogui.click(x, y)
+        elif manera == "llarg":
+            pyautogui.moveTo(x, y)
+            pyautogui.mouseDown()
+            time.sleep(0.7)
+            pyautogui.mouseUp()
+        dormir(0.5)
+
+    cands = [c for c in ordenar(candidats(costat), costat, t) if (costat, c[0], c[1]) not in dolents][:8]
+    for manera in ("clic", "tecla", "doble", "llarg"):
+        seleccionar(manera)
+        try:
+            visio.desar_encanteri(fin.captura(), f"SETGE seleccionat ({manera})", None, None)
+        except Exception:
+            pass
+        for c in cands:
+            clic(*c[2])
+            dormir(0.35)
+            if _gastat(s):
+                log(f"   {s['nom']} llençada (seleccionada amb: {manera})")
+                return True
+    log(f"   {s['nom']}: no l'he pogut llençar amb cap manera (clic, tecla Z, doble clic, toc llarg)")
     return False
 
 
