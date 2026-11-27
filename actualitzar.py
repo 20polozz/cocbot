@@ -10,6 +10,7 @@ import io
 import json
 import os
 import shutil
+import time
 import urllib.request
 import zipfile
 
@@ -55,14 +56,27 @@ def _num(v):
         return (0,)
 
 
-def comprovar():
+def _fitxer_remot(nom):
+    """Llegeix un fitxer del repositori. Primer per l'API de GitHub (sempre al dia);
+    si falla, pel servidor 'raw' (que pot tenir uns minuts de memòria cau)."""
     repo, branca = _repo()
     try:
-        remota = _baixar(f"https://raw.githubusercontent.com/{repo}/{branca}/versio.txt", 10).decode().strip()
+        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/contents/{nom}?ref={branca}",
+                                     headers={"User-Agent": "CocBot", "Accept": "application/vnd.github.raw"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.read().decode("utf-8", "replace")
+    except Exception:
+        return _baixar(f"https://raw.githubusercontent.com/{repo}/{branca}/{nom}?t={int(time.time())}", 10).decode("utf-8", "replace")
+
+
+def comprovar():
+    repo, _ = _repo()
+    try:
+        remota = _fitxer_remot("versio.txt").strip()
     except Exception as e:
         return {"ok": False, "local": versio_local(), "error": f"No puc connectar amb GitHub ({e})"}
     try:
-        notes = _baixar(f"https://raw.githubusercontent.com/{repo}/{branca}/NOVETATS.txt", 10).decode("utf-8", "replace")
+        notes = _fitxer_remot("NOVETATS.txt")
     except Exception:
         notes = ""
     return {"ok": True, "local": versio_local(), "remota": remota,
