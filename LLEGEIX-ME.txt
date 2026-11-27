@@ -1,31 +1,40 @@
-COCBOT - bot d'atac per a Clash of Clans
-========================================
+COCBOT - bot d'atac per a Clash of Clans (Google Play Games, PC)
+================================================================
 AVÍS: Supercell prohibeix els bots i pot banejar el compte.
+Guia completa: https://github.com/20polozz/cocbot
 
-PRIMER COP
-  1. INSTALLAR.bat  -> instal·la el necessari i crea la icona "CocBot" a l'escriptori.
-  2. La IA de defenses ja ve inclosa (ia/model.pt): no cal fer res.
+QUÈ NECESSITES
+  - Windows 10/11
+  - Clash of Clans a Google Play Games, a PANTALLA COMPLETA (F11), en CASTELLÀ
+  - Python 3 (https://www.python.org/downloads/) marcant "Add python.exe to PATH"
+
+INSTAL·LACIÓ (només el primer cop)
+  1. Instal·la Python (marca "Add python.exe to PATH").
+  2. Doble clic a INSTALLAR.bat i espera "Fet!".
+     Et crearà la icona "CocBot" a l'escriptori.
+  La IA de defenses ja ve inclosa: no cal entrenar res.
 
 FER-LO SERVIR
-  1. Obre el Clash of Clans a PANTALLA COMPLETA (F11) i queda't al poble.
-  2. Obre CocBot (icona de l'escriptori, o COCBOT.bat).
-  3. Prem el botó gran INICIAR. CocBot s'amaga sol perquè no tapi el joc.
-       F10 = pausa (CocBot torna a sortir) / continuar
-       F12 = aturar
+  1. Obre el Clash of Clans a pantalla completa (F11) i queda't al poble.
+  2. Obre CocBot (icona de l'escriptori o COCBOT.bat).
+  3. Tria l'objectiu (3 estrelles / Botí / Logros) i prem INICIAR.
+  4. No toquis el ratolí mentre ataca.
+       F10 = pausa / continuar      F12 = aturar
        Emergència: ratolí a la cantonada de DALT A L'ESQUERRA.
+       Botó flotant sobre el joc: clic = iniciar/aturar, clic dret = menú.
 
-PANTALLES DE COCBOT
-  Tauler       -> iniciar/aturar, estat en directe, % de la batalla, botí guanyat,
-                  registre i exèrcit detectat.
-  Última base  -> imatge de l'anàlisi, defenses, perill per costat i per què l'ha atacada o saltada.
-  Historial    -> tots els atacs amb el % i el botí, i un gràfic.
-  Ajustos      -> botí mínim, exigència, límits... (amb lliscadors).
-  Eines        -> prova de botons, analitzar base, veure punts, actualitzacions.
+EL TEU EXÈRCIT
+  CocBot llegeix la pantalla "Mi ejército" i sap què portes.
+  A la pàgina "Exèrcit", les cartes que no conegui surten en groc:
+  tria què són al desplegable (només un cop).
 
-SI TENS DOS MONITORS
-  Ajustos -> "Mantenir CocBot visible mentre ataca", i posa el joc a l'altre monitor.
+ACTUALITZAR
+  CocBot -> Eines -> Actualitzacions -> Actualitzar ara.
+  Es mantenen els ajustos, l'historial i les cartes etiquetades.
 
-SI ALGUNA COSA FALLA
-  Obre COCBOT_AMB_CONSOLA.bat (mostra els errors) i envia'n una captura,
-  juntament amb analisi\registre.txt.
-  Els .bat antics (INICIAR, PROVA, ANALITZAR...) encara funcionen en mode consola.
+PROBLEMES
+  - "No tens Python": instal·la'l marcant "Add python.exe to PATH".
+  - S'obre la Microsoft Store: desactiva els "Alias de ejecución de aplicaciones" de Python.
+  - "Joc no trobat": obre el joc abans, a pantalla completa.
+  - No detecta un botó: Eines -> Prova de botons; si cal, AJUSTAR.bat -> opció 1.
+  - Errors: obre COCBOT_AMB_CONSOLA.bat i envia captura + analisi\registre.txt.

@@ -1,24 +1,127 @@
-# CocBot
+# 🛡️⚡ CocBot
 
-Bot d'atac automàtic per a Clash of Clans (Google Play Games, PC) amb interfície pròpia,
-IA que detecta les defenses i atac per fases (embut, electrodracs, fúries i congelacions que segueixen els dracs).
+Bot d'atac automàtic per a **Clash of Clans** a PC (Google Play Games), amb interfície pròpia, IA que detecta les defenses i atacs per fases.
 
-> ⚠️ Supercell prohibeix els bots: el compte es pot banejar. Fes-lo servir sota la teva responsabilitat.
+> ⚠️ **Avís:** Supercell prohibeix els bots i pot **banejar el compte**. Fes-lo servir sota la teva responsabilitat (millor amb un compte secundari).
 
-## Instal·lació
-1. Instal·la [Python 3](https://www.python.org/downloads/) (marca **Add python.exe to PATH**).
-2. Baixa aquest repositori: botó verd **Code → Download ZIP** i descomprimeix-lo.
-3. Obre **INSTALLAR.bat**. Et crearà la icona **CocBot** a l'escriptori.
+---
 
-## Ús
-1. Obre el Clash of Clans a pantalla completa (F11) i queda't al poble.
-2. Obre CocBot i prem **INICIAR** (o el botó flotant sobre el joc).
-   `F10` pausa · `F12` atura · ratolí a la cantonada de dalt a l'esquerra = emergència.
+## 📥 Descàrrega
 
-## Actualitzar
-CocBot → **Eines → Actualitzacions → Actualitzar ara**.
-Es mantenen la IA, els ajustos (`config.json`) i l'historial (`analisi/`).
+**[⬇️ Descarregar CocBot (ZIP)](https://github.com/20polozz/cocbot/archive/refs/heads/main.zip)**
 
-## Notes
-- Botons capturats amb el joc **en castellà** a 1920×1080. Si no els detecta: `AJUSTAR.bat` → opció 1.
-- Pensat per a un exèrcit d'**electrodracs** (+ globus, herois, fúria i congelació).
+O bé: botó verd **Code → Download ZIP** d'aquesta pàgina.
+
+---
+
+## ✅ Què necessites
+
+| | |
+|---|---|
+| Sistema | Windows 10 / 11 |
+| Joc | Clash of Clans a **Google Play Games per a PC** |
+| Pantalla | Joc a **pantalla completa** (F11), millor 1920×1080 |
+| Idioma del joc | **Castellà** (els botons estan capturats en castellà) |
+| Programa | **Python 3** (gratuït) |
+
+---
+
+## 🛠️ Instal·lació (només el primer cop)
+
+1. **Instal·la Python**
+   - Ves a <https://www.python.org/downloads/> i clica el botó groc.
+   - ⚠️ A la primera pantalla de l'instal·lador marca **"Add python.exe to PATH"** (a baix de tot).
+   - Clica **Install Now**.
+
+2. **Descomprimeix CocBot**
+   - Clic dret al ZIP → **Extraer todo**. Pots posar la carpeta a l'escriptori.
+
+3. **Instal·la CocBot**
+   - Dins la carpeta, doble clic a **`INSTALLAR.bat`** i espera el missatge **"Fet!"** (pot trigar uns minuts).
+   - Et crearà la icona **CocBot** a l'escriptori.
+
+> La IA que reconeix les defenses ja ve inclosa (`ia/model.pt`): **no cal entrenar res ni cap clau**.
+
+---
+
+## ▶️ Com fer-lo servir
+
+1. Obre el **Clash of Clans** a **pantalla completa (F11)** i queda't al **poble**.
+2. Obre **CocBot** (icona de l'escriptori o `COCBOT.bat`).
+3. Tria l'**objectiu** (veure a sota) i prem el botó gran **INICIAR**.
+4. CocBot s'amaga sol perquè no tapi el joc. **No toquis el ratolí** mentre ataca.
+
+### ⌨️ Controls
+
+| Tecla / acció | Què fa |
+|---|---|
+| **F10** | Pausa / continuar (CocBot torna a sortir) |
+| **F12** | Aturar el bot |
+| Ratolí a la **cantonada de dalt a l'esquerra** | Aturada d'emergència |
+| **Botó flotant** sobre el joc | Clic = iniciar/aturar · clic dret = menú · arrossega'l per moure'l |
+
+---
+
+## 🎯 Objectius de la sessió (al Tauler)
+
+| Objectiu | Què busca |
+|---|---|
+| ⭐ **3 estrelles** | Bases on es pot fer el 100% i ataca pel costat més feble |
+| 💰 **Botí** | Bases amb molt de botí (no cal que siguin de 3 estrelles) |
+| 🏆 **Logros** | Bases amb els edificis que marquis (morters, ballestes, infernals, àguiles, catapultes...) i ataca on n'hi ha més |
+
+---
+
+## 🪖 El teu exèrcit
+
+- CocBot llegeix la pantalla **"Mi ejército"** abans de cada atac i sap quines tropes, herois i encanteris portes.
+- A la pàgina **Exèrcit** hi veus les teves cartes. Si n'hi ha alguna que no coneix surt en **groc**: tria què és al desplegable **un sol cop** i ja la reconeixerà sempre.
+- Fa servir cada carta segons el que és: tancs primer, herois que obren camí, fúria/curació sobre les tropes, congelació/llamp/verí a les defenses...
+- Està especialment pensat per a **atacs aeris amb electrodracs**.
+
+---
+
+## 🖥️ Pantalles de CocBot
+
+| Pantalla | Contingut |
+|---|---|
+| **Tauler** | Iniciar/aturar, objectiu, estat en directe, % i estrelles de la batalla, botí guanyat, registre |
+| **Exèrcit** | Les teves cartes i les que cal etiquetar |
+| **Última base** | Imatge de l'anàlisi: defenses, perill de cada costat i per què l'ha atacada o saltada |
+| **Historial** | Atacs de la sessió amb %, estrelles i botí, i un gràfic |
+| **Ajustos** | Botí mínim, exigència, límits d'atacs i temps... |
+| **Eines** | Prova de botons, analitzar base, veure punts, **actualitzacions**, tancar |
+
+---
+
+## 🔄 Actualitzar
+
+CocBot → **Eines → Actualitzacions → Actualitzar ara** (o l'etiqueta verda **"⬆ Nova versió"** de dalt).
+Es mantenen els teus ajustos, l'historial i les cartes que hagis etiquetat.
+
+---
+
+## ❓ Problemes habituals
+
+| Problema | Solució |
+|---|---|
+| *"No tens Python instal·lat"* | Instal·la Python marcant **Add python.exe to PATH** i torna a obrir `INSTALLAR.bat` |
+| S'obre la Microsoft Store en lloc de Python | Configuració de Windows → *Alias de ejecución de aplicaciones* → desactiva els dos de Python |
+| *"Joc no trobat"* | Obre el Clash of Clans abans que CocBot, a pantalla completa |
+| No detecta algun botó | Eines → **Prova de botons**. Si un no surt: `AJUSTAR.bat` → opció 1 (joc en un altre idioma) |
+| Llença tropes on no toca | Assegura't que el joc és a pantalla completa (F11) |
+| Una carta surt com a "desconeguda" | Pàgina **Exèrcit** → tria què és al desplegable |
+| Algun error estrany | Obre `COCBOT_AMB_CONSOLA.bat` i fes captura de l'error + `analisi/registre.txt` |
+
+---
+
+## 📁 Fitxers importants
+
+| Fitxer / carpeta | Què és |
+|---|---|
+| `INSTALLAR.bat` | Instal·la el necessari i crea la icona |
+| `COCBOT.bat` | Obre CocBot |
+| `COCBOT_AMB_CONSOLA.bat` | Obre CocBot mostrant errors |
+| `config.json` | Els teus ajustos |
+| `analisi/` | Registre, historial i imatges de les bases (és teu, no el comparteixis) |
+| `ia/model.pt` | La IA de defenses |
