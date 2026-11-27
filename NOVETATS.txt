@@ -1,3 +1,8 @@
+1.4.0
+- CocBot ara és un sol programa: CocBot.exe. Ja no cal instal·lar Python!
+- La IA de defenses funciona amb OpenCV (més lleugera i ràpida, sense paquets pesats).
+- Les actualitzacions baixen el nou CocBot.exe automàticament.
+
 1.3.5
 - Drets d'autor: © 2026 polozz (LICENSE.txt i crèdits a l'aplicació).
 

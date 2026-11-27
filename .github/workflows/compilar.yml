@@ -1,0 +1,58 @@
+name: Compilar CocBot.exe
+
+on:
+  push:
+    branches: [main]
+    paths: ["codi.enc"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Desencriptar el codi
+        shell: bash
+        env:
+          CODI_CLAU: ${{ secrets.CODI_CLAU }}
+        run: |
+          if [ -z "$CODI_CLAU" ]; then echo "Falta el secret CODI_CLAU"; exit 1; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in codi.enc -out codi.zip -pass env:CODI_CLAU
+          mkdir src && cd src && unzip -q ../codi.zip
+          echo "VERSIO=$(cat versio.txt | tr -d '\r\n')" >> $GITHUB_ENV
+          awk 'NR==1{next} /^[0-9]+\.[0-9]+\.[0-9]+$/{exit} {print}' NOVETATS.txt > ../notes.txt
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instal·lar dependències
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller opencv-python numpy mss pyautogui pygetwindow pynput
+
+      - name: Compilar
+        shell: bash
+        working-directory: src
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name CocBot --icon ui/cocbot.ico \
+            --add-data "ui;ui" --add-data "plantilles;plantilles" --add-data "ia;ia" \
+            --add-data "config.json;." --add-data "versio.txt;." --add-data "LICENSE.txt;." \
+            --hidden-import overlay --hidden-import exercit --hidden-import coneixement \
+            --hidden-import pynput.keyboard._win32 --hidden-import pynput.mouse._win32 \
+            --exclude-module torch --exclude-module ultralytics --exclude-module matplotlib \
+            app.py
+          ls -la dist
+
+      - name: Publicar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSIO }}
+          name: CocBot ${{ env.VERSIO }}
+          body_path: notes.txt
+          make_latest: true
+          files: src/dist/CocBot.exe
