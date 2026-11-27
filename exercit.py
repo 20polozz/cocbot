@@ -212,13 +212,18 @@ def assignar_barra(cartes_barra, cartes_exercit):
           "setge": [c for c in cartes_exercit if c["categoria"] == "setge" or
                     (c["categoria"] == "castell" and c.get("tipus") == "setge")]}
     usats = {k: 0 for k in ex}
+    n_barra = {}
+    for _, cat, _, _, _ in cartes_barra:
+        n_barra[cat] = n_barra.get(cat, 0) + 1
     out = []
     for tecla, cat, x0, x1, crop in cartes_barra:
         cid = None
         if cat == "setge":
             cid = identificar_barra(crop, ex["setge"], "setge") or (ex["setge"][0]["id"] if ex["setge"] else None)
-        elif usats.get(cat, 0) < len(ex.get(cat, [])):
-            cid = ex[cat][usats[cat]]["id"]
+        elif n_barra.get(cat, 0) == len(ex.get(cat, [])):
+            cid = ex[cat][usats[cat]]["id"]                # mateix nombre: aparellem per ordre
             usats[cat] += 1
+        else:
+            cid = identificar_barra(crop, [], cat)         # no quadra: per semblança (o desconeguda)
         out.append(cid)
     return out

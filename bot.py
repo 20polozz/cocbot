@@ -430,6 +430,45 @@ def descobrir_cartes():
     return net
 
 
+def descobrir_cartes_clic():
+    """Com descobrir_cartes però CLICANT (Google Play Games no sempre accepta tecles simulades).
+    Clica al llarg de la barra; la carta clicada s'aixeca i així en sabem els límits."""
+    fin.activar()
+    dormir(0.2)
+    ant = _barra(fin.captura())
+    W = ant.shape[1]
+    regions = []
+    x = 0.13
+    while x < 0.87:
+        if any(r[0] - 0.005 * W <= x * W <= r[1] + 0.005 * W for r in regions):
+            x += 0.02
+            continue
+        clicar(fin, x, 0.915, jitter=0)
+        time.sleep(0.3)
+        ara = _barra(fin.captura())
+        regs = _regions_canviades(ant, ara)
+        ant = ara
+        dins = [r for r in regs if r[0] - 4 <= x * W <= r[1] + 4]
+        if dins:
+            regions.append(dins[0])
+            x = dins[0][1] / W + 0.01
+        else:
+            x += 0.03
+    regions.sort()
+    # categories: per l'exèrcit llegit a la pantalla "Mi ejército" (mateix ordre que la barra)
+    ex = estat_ui.get("exercit_pantalla") or []
+    n_t = len([c for c in ex if c["categoria"] == "tropa"])
+    n_s = 1 if any(c["categoria"] == "setge" or (c["categoria"] == "castell" and c.get("tipus") == "setge") for c in ex) else 0
+    n_e = len([c for c in ex if c["categoria"] == "encanteri" or (c["categoria"] == "castell" and c.get("tipus") == "encanteri")])
+    n_h = max(0, len(regions) - n_t - n_s - n_e)          # els herois són els del mig
+    ordre = ["tropa"] * n_t + ["setge"] * n_s + ["heroi"] * n_h + ["encanteri"] * n_e
+    out = []
+    for i, (x0, x1) in enumerate(regions):
+        cat = ordre[i] if i < len(ordre) else "encanteri"
+        out.append((f"c{i + 1}", cat, x0 / W, x1 / W))
+    return out
+
+
 def _identificar(img, x0, x1):
     """Compara la carta amb les icones conegudes."""
     import cv2
@@ -480,8 +519,8 @@ def reconeixer_exercit(img):
             abs(firma - exercit_cache["firma"]).mean() < 12:
         slots = exercit_cache["slots"]
     else:
-        log("   Mirant on és cada carta a la barra (prement les tecles)...")
-        cartes = descobrir_cartes()
+        log("   Mirant on és cada carta a la barra...")
+        cartes = descobrir_cartes_clic()
         h, w = img.shape[:2]
         amb_crop = [(t, c, x0, x1, img[int(h * 0.855):int(h * 0.985), int(x0 * w):int(x1 * w)]) for t, c, x0, x1 in cartes]
         ids = exercit.assignar_barra(amb_crop, estat_ui.get("exercit_pantalla") or [])
@@ -515,7 +554,7 @@ def reconeixer_exercit(img):
                 slot["habilitat"] = coneixement.HABILITAT[rol]
             slots.append(slot)
         if not slots:
-            log("   No he pogut descobrir les cartes amb les tecles: faig servir les icones conegudes.")
+            log("   No he pogut descobrir les cartes de la barra: faig servir les icones conegudes.")
             slots = _slots_per_icones(img)
         exercit_cache.update(firma=firma, slots=slots)
     cfg["slots"] = slots
