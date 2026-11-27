@@ -4,8 +4,7 @@ AVÍS: Supercell prohibeix els bots i pot banejar el compte.
 
 PRIMER COP
   1. INSTALLAR.bat  -> instal·la el necessari i crea la icona "CocBot" a l'escriptori.
-  2. (Recomanat) Copia aquí la carpeta "ia" si ja tens la IA entrenada,
-     o entrena-la des de CocBot -> Eines -> Entrenar la IA.
+  2. La IA de defenses ja ve inclosa (ia/model.pt): no cal fer res.
 
 FER-LO SERVIR
   1. Obre el Clash of Clans a PANTALLA COMPLETA (F11) i queda't al poble.
@@ -21,7 +20,7 @@ PANTALLES DE COCBOT
   Última base  -> imatge de l'anàlisi, defenses, perill per costat i per què l'ha atacada o saltada.
   Historial    -> tots els atacs amb el % i el botí, i un gràfic.
   Ajustos      -> botí mínim, exigència, límits... (amb lliscadors).
-  Eines        -> prova de botons, analitzar base, veure punts, entrenar la IA.
+  Eines        -> prova de botons, analitzar base, veure punts, actualitzacions.
 
 SI TENS DOS MONITORS
   Ajustos -> "Mantenir CocBot visible mentre ataca", i posa el joc a l'altre monitor.

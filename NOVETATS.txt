@@ -1,3 +1,5 @@
+1.0.1
+- Tret el botó "Entrenar la IA": la IA ja ve entrenada i les millores arribaran amb Actualitzar.
+
 1.0.0
-- Primera versió pública de CocBot: interfície, botó flotant, IA de defenses,
-  atac per fases amb fúries i congelacions que segueixen els dracs.
+- Primera versió pública de CocBot.

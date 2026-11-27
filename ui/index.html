@@ -346,8 +346,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
             <div><button class="btn gold" id="tAnalitzar">Analitzar ara</button></div><div class="res" id="rAnalitzar"></div></div>
           <div class="card tool"><div class="head"><div class="tico i-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></div><div><h4>Veure punts de desplegament</h4><p>Amb una base enemiga a la pantalla, mou el ratolí per on llençaria les tropes (no clica).</p></div></div>
             <div><button class="btn gold" id="tPunts">Mostrar punts</button></div></div>
-          <div class="card tool"><div class="head"><div class="tico i-elx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1 3 7 4 4 0 0 1-7 4 4 4 0 0 1-7-4 4 4 0 0 1 3-7V7a4 4 0 0 1 4-4Z"/></svg></div><div><h4>Entrenar la IA</h4><p id="iaTxt">La IA reconeix les defenses de cada base. S'entrena un sol cop.</p></div></div>
-            <div><button class="btn purple" id="tEntrenar">Obrir l'entrenament</button></div></div>
           <div class="card tool"><div class="head"><div class="tico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7h6l2 2h10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div><div><h4>Carpeta d'anàlisis</h4><p>Imatges de cada base, el registre complet i l'historial d'atacs.</p></div></div>
             <div><button class="btn" id="tCarpeta">Obrir carpeta</button></div></div>
           <div class="card tool" id="cardUpd"><div class="head"><div class="tico i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></div><div><h4>Actualitzacions</h4><p id="updTxt">Comprovant si hi ha una versió nova...</p></div></div>
@@ -398,7 +396,6 @@ function pintarEstat(){
   $('#estatTxt').textContent=marxa?(pausa?'En pausa':'En marxa'):'Aturat';
   $('#bJoc').className='badge '+(st.joc?'ok':'ko');$('#bJoc').textContent=st.joc?'● Joc trobat':'● Joc no trobat';
   $('#bIa').className='badge '+(st.ia?'ok':'ko');$('#bIa').textContent=st.ia?'● IA activa':'● Sense IA';
-  $('#iaTxt').textContent=st.ia?'La IA ja està entrenada i activa ✓. Només cal tornar-la a entrenar si vols millorar-la.':'La IA reconeix les defenses de cada base. Encara NO està entrenada: fes-ho un cop.';
   const big=$('#bigBtn');big.classList.toggle('on',marxa);
   $('#bigTxt').innerHTML=marxa?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>ACTIU':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>INICIAR';
   $('#btnPausa').disabled=!marxa;$('#btnAturar').disabled=!marxa;$('#btnAnalitzar').disabled=marxa;
@@ -450,7 +447,6 @@ $('#tProva').onclick=async()=>{busy(true,'Mirant la pantalla del joc...');const 
   el.innerHTML=Object.entries(r.botons).map(([k,v])=>`${v>=r.llindar?'<span class="okk">✔ VEIG</span>':'<span style="color:var(--dim)">✗ no</span>'} &nbsp;${k} <span style="color:var(--dim)">(${v.toFixed(2)})</span>`).join('<br>')+
   (r.exercit.length?'<br><br>Tropes a la barra: '+r.exercit.join(', '):'')+'<br><span style="color:var(--dim)">Finestra del joc: '+r.finestra[2]+'×'+r.finestra[3]+'</span>'};
 $('#tPunts').onclick=async()=>{busy(true,'Mostrant els punts al joc...');const r=await api('/api/punts',{});busy(false);if(r.error)toast(r.error,'err');else toast('Fet. Els punts han de quedar a l\'herba, fora de la base.','ok')};
-$('#tEntrenar').onclick=()=>{api('/api/entrenar',{});toast('S\'ha obert l\'entrenament en una finestra nova.','ok')};
 $('#tCarpeta').onclick=()=>api('/api/carpeta',{});
 $('#tSortir').onclick=async()=>{if(!confirm('Tancar CocBot?'))return;await api('/api/sortir',{});document.body.innerHTML='<div style="display:grid;place-items:center;height:100vh;font-family:var(--display);font-size:32px;color:#8a94ad">CocBot tancat. Ja pots tancar aquesta finestra.</div>'};
 

@@ -398,7 +398,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     bot.log("CocBot obert. Prem INICIAR quan tinguis el joc al poble.")
     if not os.path.exists(visio.FITXER_MODEL):
-        bot.log("Avís: la IA de defenses no està instal·lada (Eines -> Entrenar IA).")
+        bot.log("Avís: no trobo la IA de defenses (ia/model.pt). Prem Eines -> Actualitzar o torna a baixar CocBot.")
     proces_finestra[0] = obrir_finestra(f"http://127.0.0.1:{port}/")
     threading.Thread(target=vigilar, daemon=True).start()
     try:
