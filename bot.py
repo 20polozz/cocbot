@@ -324,7 +324,7 @@ def _provar_un(s, abans, costat, t, maxim):
             break
         clic(*c[2])
         dormir(0.25)
-        if ha_canviat(retall_slot(s), abans, 18):
+        if ha_canviat(retall_slot(s), abans, 18) or barra_vida(s):
             prof_bona[costat] = c[1]
             return True
         dolents.add(clau)
@@ -342,33 +342,175 @@ def slots_per_rol(rol):
     return [s for s in cfg["slots"] if s.get("rol") == rol and not s.get("absent")]
 
 
-def reconeixer_exercit(img):
-    """Mira la barra de baix i situa cada tropa al seu slot (per si canvies l'exèrcit)."""
-    trobats = visio.detectar_slots(img, escala_base())
-    noms = []
-    for s in cfg["slots"]:
-        ic = s.get("icona")
-        if not ic:
+# ------------------------------------------------------------------ reconeixement genèric de l'exèrcit
+# A Google Play Games cada carta té una tecla: tropes 1-9, màquina de setge Z/X, herois Q W E R T,
+# encanteris A S D F G H. Prement cada tecla la carta es "aixeca": així trobem on és cada carta
+# sigui quin sigui l'exèrcit, i per la tecla en sabem la categoria.
+TECLES = [("1", "tropa"), ("2", "tropa"), ("3", "tropa"), ("4", "tropa"), ("5", "tropa"), ("6", "tropa"),
+          ("7", "tropa"), ("8", "tropa"), ("9", "tropa"), ("z", "setge"), ("x", "setge"),
+          ("q", "heroi"), ("w", "heroi"), ("e", "heroi"), ("r", "heroi"), ("t", "heroi"),
+          ("a", "encanteri"), ("s", "encanteri"), ("d", "encanteri"), ("f", "encanteri"),
+          ("g", "encanteri"), ("h", "encanteri")]
+# Rol de les cartes que reconeixem per la icona
+ROL_ICONA = {"electrodrac": ("drac", "Electrodracs", "tropa"), "globus_esquelet": ("globus", "Globus esquelet", "tropa"),
+             "barbar": ("neteja", "Bàrbars", "tropa"), "dirigible": ("setge", "Màquina de setge", "heroi"),
+             "dirigible_buit": ("setge", "Màquina de setge", "heroi"), "rei": ("embut", "Rei bàrbar", "heroi"),
+             "campiona": ("embut", "Campiona reial", "heroi"), "centinela": ("centinela", "Gran Centinela", "heroi"),
+             "duc_drac": ("heroi_aire", "Duc drac", "heroi"), "furia": ("furia", "Fúria", "encanteri"),
+             "congelacio": ("congelacio", "Congelació", "encanteri"),
+             "congelacio_cc": ("congelacio_cc", "Congelació (castell)", "encanteri")}
+HABILITAT = {"embut": 7, "heroi_aire": 10, "centinela": 14, "heroi": 10}
+exercit_cache = {"firma": None, "slots": None}
+
+
+def _barra(img):
+    h = img.shape[0]
+    return img[int(h * 0.835):, :]
+
+
+def _regions_canviades(a, b):
+    import cv2
+    import numpy as np
+    d = cv2.absdiff(a, b).mean(axis=2).mean(axis=0)
+    on = d > 9
+    runs, st = [], None
+    for x, o in enumerate(on):
+        if o and st is None:
+            st = x
+        if (not o or x == len(on) - 1) and st is not None:
+            if x - st >= 0.025 * len(on):
+                runs.append((st, x))
+            st = None
+    return runs
+
+
+def _firma(img):
+    import cv2
+    return cv2.resize(_barra(img), (96, 12), interpolation=cv2.INTER_AREA).astype("int16")
+
+
+def descobrir_cartes():
+    """Prem cada tecla i mira quina carta s'aixeca. Retorna [(tecla, categoria, x0, x1)] en relatiu."""
+    fin.activar()
+    dormir(0.2)
+    ant = _barra(fin.captura())
+    W = ant.shape[1]
+    cartes, pendent = {}, None
+    actual = None
+    for tecla, cat in TECLES:
+        pyautogui.press(tecla)
+        time.sleep(0.28)
+        ara = _barra(fin.captura())
+        regs = _regions_canviades(ant, ara)
+        ant = ara
+        if not regs:
+            if actual is None and pendent is None:
+                pendent = (tecla, cat)          # potser ja estava seleccionada d'entrada
             continue
-        if ic not in trobats and ic == "dirigible" and "dirigible_buit" in trobats:
-            ic = "dirigible_buit"
-            s["buit"] = True
-        elif ic == "dirigible":
-            s["buit"] = False
-        if ic in trobats:
-            s["pos"] = [round(trobats[ic][0], 4), round(trobats[ic][1], 4)]
-            s["absent"] = False
-            noms.append(s["nom"])
-        else:
-            s["absent"] = True
-    estat_ui["exercit"] = [{"nom": s["nom"], "icona": s["icona"], "rol": s.get("rol")}
-                           for s in cfg["slots"] if not s.get("absent") and s.get("icona")]
-    log(f"   Exèrcit: {', '.join(noms) if noms else 'NO HE RECONEGUT CAP TROPA'}")
-    if "dirigible_buit" in trobats:
-        log("   (la màquina de setge va sense tropes del castell: la llenço igualment)")
-    falten = [s["nom"] for s in cfg["slots"] if s.get("absent") and s.get("icona") != "dirigible"]
-    if falten:
-        log(f"   (no porto: {', '.join(falten)})")
+        nova = max(regs, key=lambda r: r[0])     # les cartes van en el mateix ordre que les tecles
+        if len(regs) >= 2 and pendent and min(regs, key=lambda r: r[0]) != nova:
+            vella = min(regs, key=lambda r: r[0])
+            cartes[pendent[0]] = (pendent[1], vella)
+            pendent = None
+        if actual is not None and abs(nova[0] - actual[0]) < 0.02 * W and len(regs) == 1:
+            continue                              # només s'ha desseleccionat l'anterior
+        cartes[tecla] = (cat, nova)
+        actual = nova
+    out = []
+    for tecla, (cat, (x0, x1)) in cartes.items():
+        out.append((tecla, cat, x0 / W, x1 / W))
+    out.sort(key=lambda c: c[2])
+    # eliminar solapaments (ens quedem el primer)
+    net = []
+    for c in out:
+        if not net or c[2] > net[-1][3] - 0.01:
+            net.append(c)
+    return net
+
+
+def _identificar(img, x0, x1):
+    """Compara la carta amb les icones conegudes."""
+    import cv2
+    h, w = img.shape[:2]
+    carta = img[int(h * 0.855):int(h * 0.985), max(0, int(x0 * w) - 4):min(w, int(x1 * w) + 4)]
+    millor = (0, None)
+    for nom, plants in visio._carregar_icones().items():
+        for t in plants:
+            esc = escala_base()
+            if abs(esc - 1) > 0.01:
+                t = cv2.resize(t, None, fx=esc, fy=esc, interpolation=cv2.INTER_AREA)
+            if t.shape[0] > carta.shape[0] or t.shape[1] > carta.shape[1]:
+                continue
+            v = cv2.minMaxLoc(cv2.matchTemplate(carta, t, cv2.TM_CCOEFF_NORMED))[1]
+            if v > millor[0]:
+                millor = (v, nom)
+    return millor[1] if millor[0] >= 0.72 else None, carta
+
+
+def reconeixer_exercit(img):
+    """Descobreix l'exèrcit del jugador (sigui quin sigui) i li assigna un rol a cada carta."""
+    import cv2
+    firma = _firma(img)
+    if exercit_cache["slots"] is not None and exercit_cache["firma"] is not None and \
+            abs(firma - exercit_cache["firma"]).mean() < 12:
+        slots = exercit_cache["slots"]
+    else:
+        log("   Analitzant el teu exèrcit (prement les tecles de cada carta)...")
+        cartes = descobrir_cartes()
+        slots = []
+        carpeta = os.path.join(BASE, "analisi", "exercit")
+        os.makedirs(carpeta, exist_ok=True)
+        n_tropes = 0
+        for tecla, cat, x0, x1 in cartes:
+            icona, crop = _identificar(img, x0, x1)
+            try:
+                cv2.imwrite(os.path.join(carpeta, f"{tecla}.png"), crop)
+            except Exception:
+                pass
+            if icona in ROL_ICONA:
+                rol, nom, _ = ROL_ICONA[icona]
+            elif cat == "tropa":
+                rol, nom = ("drac" if n_tropes == 0 else "suport"), f"Tropa ({tecla.upper()})"
+            elif cat == "setge":
+                rol, nom = "setge", "Màquina de setge"
+            elif cat == "heroi":
+                rol, nom = "heroi", f"Heroi ({tecla.upper()})"
+            else:
+                rol, nom = "furia", f"Encanteri ({tecla.upper()})"
+            if cat == "tropa":
+                n_tropes += 1
+            tipus = {"tropa": "tropa", "setge": "heroi", "heroi": "heroi", "encanteri": "encanteri"}[cat]
+            slot = {"nom": nom, "rol": rol, "tipus": tipus, "tecla": tecla, "icona": icona,
+                    "pos": [round((x0 + x1) / 2, 4), 0.915],
+                    "img": f"/analisi/exercit/{tecla}.png?t={int(time.time())}",
+                    "quantitat": 10 if rol == "drac" else 5}
+            if rol in HABILITAT:
+                slot["habilitat"] = HABILITAT[rol]
+            slots.append(slot)
+        if not slots:
+            log("   No he pogut descobrir les cartes amb les tecles: faig servir les icones conegudes.")
+            slots = _slots_per_icones(img)
+        exercit_cache.update(firma=firma, slots=slots)
+    cfg["slots"] = slots
+    for s_ in slots:
+        s_["absent"] = False
+    estat_ui["exercit"] = [{"nom": s_["nom"], "icona": s_.get("icona"), "img": s_.get("img"), "rol": s_["rol"]} for s_ in slots]
+    log("   Exèrcit: " + ", ".join(f"{s_['nom']} [{s_['tecla'].upper()}→{s_['rol']}]" for s_ in slots))
+
+
+def _slots_per_icones(img):
+    trobats = visio.detectar_slots(img, escala_base())
+    slots = []
+    for icona, (x, y, _) in sorted(trobats.items(), key=lambda kv: kv[1][0]):
+        if icona not in ROL_ICONA:
+            continue
+        rol, nom, tipus = ROL_ICONA[icona]
+        s_ = {"nom": nom, "rol": rol, "tipus": tipus, "icona": icona, "tecla": "?", "pos": [round(x, 4), round(y, 4)],
+              "img": f"/slots/{icona}.png", "quantitat": 10 if rol == "drac" else 5}
+        if rol in HABILITAT:
+            s_["habilitat"] = HABILITAT[rol]
+        slots.append(s_)
+    return slots
 
 
 OPOSAT = {"NE": "SO", "SO": "NE", "SE": "NO", "NO": "SE"}
@@ -409,7 +551,9 @@ def executar_atac(costat, an, fons):
     for s in slots_per_rol("drac"):
         n = llencar_tropes(s, costat, s.get("quantitat", 10), 0.1, 0.9)
         log(f"   {s['nom']}: llençats escampats pel costat {costat}")
-    for s in slots_per_rol("heroi_aire"):
+    for s in slots_per_rol("suport"):
+        llencar_tropes(s, costat, s.get("quantitat", 5), 0.3, 0.7)
+    for s in slots_per_rol("heroi") + slots_per_rol("heroi_aire"):
         if llencar_un(s, costat, 0.5) and s.get("habilitat"):
             habilitat(s, time.time() + s["habilitat"])
     centinela = slots_per_rol("centinela")

@@ -434,8 +434,8 @@ function pintarEstat(){
     for(const l of st.registre){const div=document.createElement('div');div.className=l.nivell;div.innerHTML='<span class="h">'+l.hora+'</span>';div.append(document.createTextNode(l.text));log.append(div);ultimLog=l.id}
     while(log.children.length>500)log.firstChild.remove();if(baix)log.scrollTop=log.scrollHeight;$('#logN').textContent=log.children.length+' línies'}
   // exèrcit
-  if(st.exercit&&st.exercit.length){const k=st.exercit.map(t=>t.icona).join();if($('#army').dataset.k!==k){$('#army').dataset.k=k;
-    $('#army').innerHTML=st.exercit.map(t=>`<div class="troop"><img src="/slots/${t.icona}.png"><span>${t.nom}</span></div>`).join('')}}
+  if(st.exercit&&st.exercit.length){const k=st.exercit.map(t=>t.img||t.icona).join();if($('#army').dataset.k!==k){$('#army').dataset.k=k;
+    $('#army').innerHTML=st.exercit.map(t=>`<div class="troop"><img src="${t.img||('/slots/'+t.icona+'.png')}"><span>${t.nom}</span></div>`).join('')}}
   // base
   if(st.base&&st.base.imatge!==ultimaImatge){ultimaImatge=st.base.imatge;pintarMini(st.base);if(pagina==='base')pintarBase(st.base,true)}
   if(pagina==='historial'&&st.atacs!==ultimsAtacs){ultimsAtacs=st.atacs;carregarHistorial()}

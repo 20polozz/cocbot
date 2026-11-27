@@ -1,3 +1,7 @@
+1.2.0
+- NOU: CocBot descobreix sol l'exèrcit de cada jugador (prem les tecles de cada carta: 1-9 tropes, Z setge, QWERT herois, ASDFGH encanteris).
+  Funciona amb qualsevol tropa, heroi o encanteri; els que coneix (electrodracs, fúria, congelació...) els fa servir amb la seva estratègia.
+
 1.1.0
 - NOU: Objectiu de la sessió al Tauler: 3 estrelles, Botí o Logros.
   Amb Logros tries els edificis (morters, ballestes, infernals, àguiles, catapultes, torres d'encanteris...) i busca bases que en tinguin i ataca pel costat on n'hi ha més.
