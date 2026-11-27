@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """Botó flotant de CocBot a sobre del joc (sota els recursos, a la dreta).
 
 Clic esquerre  -> iniciar / aturar

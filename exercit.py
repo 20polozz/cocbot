@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """Llegeix la pantalla "Mi ejército" per saber què porta el jugador.
 
 Tot es mesura respecte al botó ATACAR (que el bot ja sap trobar), així funciona a qualsevol mida.

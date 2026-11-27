@@ -1,0 +1,14 @@
+CocBot
+Copyright (c) 2026 polozz. Tots els drets reservats.
+
+Es permet descarregar i fer servir CocBot de forma gratuïta per a ús personal.
+
+NO es permet, sense permís escrit de polozz:
+  - vendre CocBot o qualsevol part del seu codi;
+  - tornar-lo a publicar o distribuir-lo com a propi, ni modificat ni sense modificar;
+  - treure o canviar aquest avís de drets d'autor ni els crèdits de l'aplicació.
+
+CocBot s'ofereix "tal qual", sense cap garantia. L'autor no es fa responsable
+de cap dany ni de cap sanció al compte de joc derivada del seu ús.
+
+Clash of Clans és una marca de Supercell. CocBot no està afiliat ni aprovat per Supercell.

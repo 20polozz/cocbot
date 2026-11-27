@@ -1,5 +1,6 @@
 COCBOT - bot d'atac per a Clash of Clans (Google Play Games, PC)
 ================================================================
+© 2026 polozz. Tots els drets reservats (veure LICENSE.txt).
 AVÍS: Supercell prohibeix els bots i pot banejar el compte.
 Guia completa: https://github.com/20polozz/cocbot
 

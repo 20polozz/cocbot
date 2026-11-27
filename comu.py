@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """Funcions compartides pel bot i l'ajustador."""
 import ctypes
 import ctypes.wintypes

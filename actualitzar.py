@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """Actualitzacions de CocBot des de GitHub.
 
 Es descarrega l'última versió del codi i substitueix els fitxers, però MAI toca:

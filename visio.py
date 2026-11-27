@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """Visió: llegir el botí (OCR propi, sense Tesseract) i analitzar la base enemiga.
 
 L'anàlisi de defenses fa servir una IA (YOLO) entrenada amb ENTRENAR_IA.bat.

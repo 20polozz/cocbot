@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """Menú d'ajustos del bot. Només cal fer-lo servir si alguna cosa no va bé."""
 import os
 import sys

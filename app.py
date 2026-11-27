@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """CocBot - interfície gràfica.
 
 Obre una finestra pròpia (Microsoft Edge en mode aplicació) amb el tauler de control del bot.

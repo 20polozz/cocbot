@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """Bot d'atac per a Clash of Clans (Google Play Games, PC) amb anàlisi de la base.
 
   python bot.py              -> ataca sol

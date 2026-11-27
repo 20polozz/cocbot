@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """Entrena la IA que reconeix les defenses (YOLO) amb un dataset públic de Roboflow.
 
 Dataset: "targetArch" (Roboflow Universe, llicència CC BY 4.0)

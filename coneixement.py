@@ -1,3 +1,5 @@
+# CocBot - Copyright (c) 2026 polozz. Tots els drets reservats.
+# Ús personal gratuït. Prohibit vendre o redistribuir. Veure LICENSE.txt
 """Què és cada carta del Clash of Clans i com s'ha de fer servir.
 
 tipus: tropa | heroi | encanteri | setge

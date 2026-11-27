@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CocBot - Copyright (c) 2026 polozz. Tots els drets reservats. -->
 <html lang="ca" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
@@ -253,6 +254,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <div><kbd>F12</kbd>Aturar el bot</div>
       <div style="margin-top:8px">Emergència: porta el ratolí a la cantonada de dalt a l'esquerra.</div>
     </div>
+    <div style="text-align:center;color:var(--dim);font-size:11.5px;margin-top:12px">© 2026 <b style="color:var(--gold2)">polozz</b> · CocBot <span id="verTxt"></span></div>
   </aside>
 
   <main>
@@ -560,6 +562,7 @@ async function carregarExercit(){const r=await api('/api/exercit');const c=r.car
 
 /* actualitzacions */
 async function comprovarUpd(manual){const r=await api('/api/versio');
+  $('#verTxt').textContent='v'+r.local;
   if(!r.ok){$('#updTxt').textContent='Versió '+r.local+'. '+r.error;return}
   $('#bUpd').style.display=r.nova?'flex':'none';$('#tActualitzar').style.display=r.nova?'inline-flex':'none';
   $('#updTxt').innerHTML=r.nova?'Hi ha una versió nova: <b style="color:var(--green)">'+r.remota+'</b> (tens la '+r.local+'). La IA, els ajustos i l\'historial es mantenen.':'Tens l\'última versió ('+r.local+') ✓';

@@ -1,5 +1,7 @@
 # 🛡️⚡ CocBot
 
+**© 2026 polozz. Tots els drets reservats.** Ús personal gratuït; prohibit vendre’l o redistribuir-lo com a propi. Veure [LICENSE.txt](LICENSE.txt).
+
 Bot d'atac automàtic per a **Clash of Clans** a PC (Google Play Games), amb interfície pròpia, IA que detecta les defenses i atacs per fases.
 
 > ⚠️ **Avís:** Supercell prohibeix els bots i pot **banejar el compte**. Fes-lo servir sota la teva responsabilitat (millor amb un compte secundari).
