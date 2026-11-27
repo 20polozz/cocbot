@@ -1,3 +1,6 @@
+1.0.7
+- Si deixa de veure els dracs, continua seguint el camí previst i gasta les fúries i congelacions (abans les guardava).
+
 1.0.6
 - Màquina de setge: un sol clic i al mapa; detecta que és al camp per la barra de vida i ja no la fa explotar.
 

@@ -453,6 +453,7 @@ def fase_reactiva(an, fons, obj, inici, events, centinela, entrada=None):
     gels = []                      # (x, y, moment) de les congelacions tirades
     centinela_feta = not centinela
     sense_dracs = 0
+    t_perdut, p_perdut = time.time(), entrada
     quiet_des_de, ult_p = time.time(), None
     on_eren = entrada          # els dracs comencen al costat per on els hem llençat
     fi = time.time() + 150
@@ -484,17 +485,24 @@ def fase_reactiva(an, fons, obj, inici, events, centinela, entrada=None):
         if e_ara is not None:
             estat_ui["estrelles"] = max(estat_ui.get("estrelles") or 0, e_ara)
         gels = [g for g in gels if ara - g[2] < 7]
+        if d_ara == 100:
+            return
         e = visio.eixam(img, fons, [(g[0], g[1], 0.12) for g in gels], on_eren)
         if e is None:
             sense_dracs += 1
-            if sense_dracs >= 12 and ara - inici > 8:
-                log("   Ja no veig els dracs.")
-                break
-            dormir(0.35)
-            continue
-        sense_dracs = 0
-        p = (e[0], e[1])
-        on_eren = p
+            if on_eren is None or sense_dracs < 3:
+                dormir(0.35)
+                continue
+            # No els veig (fum, efectes, en queden pocs...): estimo que continuen avançant cap a l'objectiu
+            if sense_dracs == 3:
+                t_perdut, p_perdut = ara, on_eren
+                log("   (no veig bé els dracs: segueixo el camí previst)")
+            avanc = min(1.0, (ara - t_perdut) * cfg.get("velocitat_estimada", 0.02) / max(0.05, visio._d(p_perdut, obj)))
+            p = visio.lerp(p_perdut, obj, avanc)
+        else:
+            sense_dracs = 0
+            p = (e[0], e[1])
+            on_eren = p
         if ult_p is None or visio._d(p, ult_p) > 0.03:
             quiet_des_de, ult_p = ara, p
         cap_endavant = visio.lerp(p, obj, 0.12)

@@ -326,7 +326,7 @@ def eixam(img, fons=None, excloure=None, prop=None):
     # Hi pot haver altres coses blaves (la Campiona, efectes...): agafem el grup gran
     # que sigui MÉS A PROP d'on eren els dracs abans.
     petit = cv2.resize(dens, (w // 8, h // 8), interpolation=cv2.INTER_AREA)
-    pics = (petit == cv2.dilate(petit, np.ones((9, 9), np.uint8))) & (petit >= minim)
+    pics = (petit == cv2.dilate(petit, np.ones((9, 9), np.uint8))) & (petit >= minim * 0.5)
     ys, xs = np.nonzero(pics)
     if len(xs) == 0:
         return None
@@ -337,7 +337,7 @@ def eixam(img, fons=None, excloure=None, prop=None):
         puntuacio = petit[y, x] * math.exp(-(d / 0.18) ** 2)
         if millor is None or puntuacio > millor[0]:
             millor = (puntuacio, rx, ry, int(petit[y, x]))
-    if millor[0] < minim * 0.15:      # res a prop: millor no inventar-se els dracs
+    if millor[3] < minim * 0.5 or millor[0] < minim * 0.1:      # res a prop: millor no inventar-se els dracs
         return None
     return millor[1], millor[2], millor[3]
 
