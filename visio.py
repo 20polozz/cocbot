@@ -28,7 +28,7 @@ def _digits():
     return _DIG
 
 
-def llegir_numero(img, zona, treure_ultim=False):
+def llegir_numero(img, zona, treure_ultim=False, treure_primer=False):
     h, w = img.shape[:2]
     x1, y1, x2, y2 = int(zona[0] * w), int(zona[1] * h), int(zona[2] * w), int(zona[3] * h)
     crop = img[y1:y2, x1:x2]
@@ -39,6 +39,8 @@ def llegir_numero(img, zona, treure_ultim=False):
     comps = sorted([s for s in st[1:] if s[3] >= 0.36 * ch and s[4] > 0.6 * ch], key=lambda s: s[0])
     if treure_ultim:
         comps = comps[:-1]          # el símbol %
+    if treure_primer:
+        comps = comps[1:]           # la "x" de "x10"
     if not comps:
         return None
     txt = ""

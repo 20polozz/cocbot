@@ -118,6 +118,18 @@ def actualitzar():
             continue
         if rel in BOTONS and os.path.exists(desti):
             continue
+        if rel == "plantilles/cartes/etiquetes.json" and os.path.exists(desti):
+            # ajuntar: les cartes que has etiquetat tu + les noves del repositori
+            try:
+                with open(desti, encoding="utf-8") as f:
+                    local = json.load(f)
+                remot = json.loads(cont.decode("utf-8"))
+                remot.update(local)
+                with open(desti, "w", encoding="utf-8") as f:
+                    json.dump(remot, f, indent=1, ensure_ascii=False)
+                continue
+            except Exception:
+                pass
         if os.path.exists(desti):
             with open(desti, "rb") as f:
                 if f.read() == cont:

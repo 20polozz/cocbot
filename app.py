@@ -256,7 +256,8 @@ def accio_segura(f):
 # ------------------------------------------------------------------ servidor web
 TIPUS = {".html": "text/html; charset=utf-8", ".js": "application/javascript", ".css": "text/css",
          ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon"}
-CARPETES = {"/ui/": "ui", "/slots/": os.path.join("plantilles", "slots"), "/analisi/": "analisi"}
+CARPETES = {"/ui/": "ui", "/slots/": os.path.join("plantilles", "slots"), "/analisi/": "analisi",
+            "/cartes/": os.path.join("plantilles", "cartes")}
 
 
 class Gestor(BaseHTTPRequestHandler):
@@ -298,6 +299,10 @@ class Gestor(BaseHTTPRequestHandler):
             return self._json(config_publica())
         if url.path == "/api/historial":
             return self._json(historial())
+        if url.path == "/api/exercit":
+            import coneixement
+            return self._json({"cartes": bot.estat_ui.get("exercit_pantalla") or [],
+                               "barra": bot.estat_ui.get("exercit") or [], "opcions": coneixement.llista_per_ui()})
         if url.path == "/api/versio":
             return self._json(upd.comprovar())
         for pref, carpeta in CARPETES.items():
@@ -325,6 +330,18 @@ class Gestor(BaseHTTPRequestHandler):
         }
         if url.path == "/api/config":
             return self._json(desar_config_ui(dades))
+        if url.path == "/api/etiquetar":
+            import coneixement
+            import exercit
+            ok = exercit.etiquetar(dades.get("fitxer", ""), dades.get("id", ""))
+            if ok:
+                for c in bot.estat_ui.get("exercit_pantalla") or []:
+                    if c.get("fitxer") == dades.get("fitxer"):
+                        c["id"] = dades["id"]
+                        c["nom"] = coneixement.nom(dades["id"])
+                        c["tipus"] = coneixement.info(dades["id"])[1]
+                bot.exercit_cache.update(slots=None, firma=None, firma_pantalla=None)
+            return self._json({"ok": ok})
         if url.path in rutes:
             return self._json(rutes[url.path]())
         self.send_error(404)

@@ -16,6 +16,8 @@ from datetime import datetime
 import pyautogui
 from pynput import keyboard
 
+import coneixement
+import exercit
 import visio
 from comu import BASE, Finestra, amagar_consola, mostrar_consola, allunyar, buscar, carregar_config, clicar, reduir, titols_finestres
 
@@ -447,45 +449,70 @@ def _identificar(img, x0, x1):
     return millor[1] if millor[0] >= 0.72 else None, carta
 
 
+def llegir_exercit(r_atacar):
+    """A la pantalla 'Mi ejército': mira quines tropes, herois i encanteris portes."""
+    try:
+        img = fin.captura()
+        esc = escala_fixada[0] or escala_base()
+        cartes = exercit.llegir(img, (r_atacar[1], r_atacar[2]), esc)
+    except Exception as e:
+        log(f"   (no he pogut llegir l'exèrcit: {e})")
+        return
+    if not cartes:
+        return
+    estat_ui["exercit_pantalla"] = cartes
+    noms = [f"{c['nom']}" + (f" x{c['quantitat']}" if c.get("quantitat") and c["categoria"] != "heroi" else "")
+            for c in cartes if c.get("id")]
+    desconegudes = [c for c in cartes if not c.get("id")]
+    log(f"   El teu exèrcit: {', '.join(noms) if noms else '(cap carta reconeguda)'}")
+    if desconegudes:
+        log(f"   Hi ha {len(desconegudes)} cartes que no conec: digues-me què són a CocBot → Exèrcit (només cal un cop).")
+    firma = tuple(sorted((c["categoria"], c.get("id") or c["fitxer"]) for c in cartes))
+    if firma != exercit_cache.get("firma_pantalla"):
+        exercit_cache.update(firma_pantalla=firma, slots=None, firma=None)   # exèrcit nou: tornar a mirar la barra
+
+
 def reconeixer_exercit(img):
-    """Descobreix l'exèrcit del jugador (sigui quin sigui) i li assigna un rol a cada carta."""
+    """Descobreix les cartes de la barra (amb les tecles) i les identifica amb l'exèrcit llegit abans."""
     import cv2
     firma = _firma(img)
     if exercit_cache["slots"] is not None and exercit_cache["firma"] is not None and \
             abs(firma - exercit_cache["firma"]).mean() < 12:
         slots = exercit_cache["slots"]
     else:
-        log("   Analitzant el teu exèrcit (prement les tecles de cada carta)...")
+        log("   Mirant on és cada carta a la barra (prement les tecles)...")
         cartes = descobrir_cartes()
+        h, w = img.shape[:2]
+        amb_crop = [(t, c, x0, x1, img[int(h * 0.855):int(h * 0.985), int(x0 * w):int(x1 * w)]) for t, c, x0, x1 in cartes]
+        ids = exercit.assignar_barra(amb_crop, estat_ui.get("exercit_pantalla") or [])
         slots = []
         carpeta = os.path.join(BASE, "analisi", "exercit")
         os.makedirs(carpeta, exist_ok=True)
         n_tropes = 0
-        for tecla, cat, x0, x1 in cartes:
-            icona, crop = _identificar(img, x0, x1)
+        for (tecla, cat, x0, x1, crop), cid in zip(amb_crop, ids):
+            if cid is None:                                 # sense pantalla d'exèrcit: provem amb les icones antigues
+                icona, _ = _identificar(img, x0, x1)
+                cid = {"dirigible": "dirigible_batalla", "dirigible_buit": "dirigible_batalla"}.get(icona, icona)
+                if cid not in coneixement.CARTES:
+                    cid = None
             try:
                 cv2.imwrite(os.path.join(carpeta, f"{tecla}.png"), crop)
             except Exception:
                 pass
-            if icona in ROL_ICONA:
-                rol, nom, _ = ROL_ICONA[icona]
-            elif cat == "tropa":
-                rol, nom = ("drac" if n_tropes == 0 else "suport"), f"Tropa ({tecla.upper()})"
-            elif cat == "setge":
-                rol, nom = "setge", "Màquina de setge"
-            elif cat == "heroi":
-                rol, nom = "heroi", f"Heroi ({tecla.upper()})"
-            else:
-                rol, nom = "furia", f"Encanteri ({tecla.upper()})"
+            rol = coneixement.rol(cid, cat, primera_tropa=(n_tropes == 0))
+            if cat == "tropa" and cid and coneixement.info(cid)[2].get("rol") == "drac" and n_tropes > 0:
+                rol = "drac"
             if cat == "tropa":
                 n_tropes += 1
+            nom = coneixement.nom(cid) if cid else {"tropa": "Tropa", "setge": "Màquina de setge",
+                                                    "heroi": "Heroi", "encanteri": "Encanteri"}[cat] + f" ({tecla.upper()})"
             tipus = {"tropa": "tropa", "setge": "heroi", "heroi": "heroi", "encanteri": "encanteri"}[cat]
-            slot = {"nom": nom, "rol": rol, "tipus": tipus, "tecla": tecla, "icona": icona,
+            slot = {"nom": nom, "id": cid, "rol": rol, "tipus": tipus, "tecla": tecla, "icona": None,
                     "pos": [round((x0 + x1) / 2, 4), 0.915],
                     "img": f"/analisi/exercit/{tecla}.png?t={int(time.time())}",
                     "quantitat": 10 if rol == "drac" else 5}
-            if rol in HABILITAT:
-                slot["habilitat"] = HABILITAT[rol]
+            if rol in coneixement.HABILITAT:
+                slot["habilitat"] = coneixement.HABILITAT[rol]
             slots.append(slot)
         if not slots:
             log("   No he pogut descobrir les cartes amb les tecles: faig servir les icones conegudes.")
@@ -495,7 +522,7 @@ def reconeixer_exercit(img):
     for s_ in slots:
         s_["absent"] = False
     estat_ui["exercit"] = [{"nom": s_["nom"], "icona": s_.get("icona"), "img": s_.get("img"), "rol": s_["rol"]} for s_ in slots]
-    log("   Exèrcit: " + ", ".join(f"{s_['nom']} [{s_['tecla'].upper()}→{s_['rol']}]" for s_ in slots))
+    log("   Barra: " + ", ".join(f"{s_['nom']} [{s_['tecla'].upper()}→{s_['rol']}]" for s_ in slots))
 
 
 def _slots_per_icones(img):
@@ -546,6 +573,10 @@ def executar_atac(costat, an, fons):
 
     # --- 2. Força principal escampada pel costat
     inici = time.time()
+    for s in slots_per_rol("tanc"):                  # els tancs primer, perquè rebin els cops
+        llencar_tropes(s, costat, s.get("quantitat", 5), 0.35, 0.65)
+    if slots_per_rol("tanc"):
+        dormir(2.5)
     for s in slots_per_rol("globus"):
         llencar_tropes(s, costat, s.get("quantitat", 4), 0.3, 0.7)
     for s in slots_per_rol("drac"):
@@ -590,7 +621,7 @@ def n_congs_restants(congs):
 
 def fase_reactiva(an, fons, obj, inici, events, centinela, entrada=None):
     furies = slots_per_rol("furia")
-    congs = slots_per_rol("congelacio")
+    congs = slots_per_rol("congelacio") + slots_per_rol("dany")
     congs_cc = slots_per_rol("congelacio_cc")
     gastat = {id(s): False for s in furies + congs + congs_cc}
     defs = []
@@ -1033,6 +1064,7 @@ def bucle():
                 esperar("seguent", 20)
         elif "atacar" in ok:
             fase("Entrant a la batalla")
+            llegir_exercit(ok["atacar"])
             log("Pantalla de l'exèrcit -> clico ATACAR")
             clic(ok["atacar"][1], ok["atacar"][2])
             dormir(1.5)

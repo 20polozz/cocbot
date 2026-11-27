@@ -205,6 +205,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .tool .res.on{display:block}
 .okk{color:var(--green);font-weight:700}.koo{color:var(--red);font-weight:700}
 
+/* exèrcit */
+.ex-sec{margin-bottom:22px}
+.ex-sec h3{margin-bottom:12px}
+.ex-grid{display:flex;flex-wrap:wrap;gap:14px}
+.ex-card{width:132px;background:#0f1628;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.ex-card img{width:114px;height:114px;object-fit:cover;object-position:top;border-radius:10px;display:block;margin:0 auto 7px;background:#0b1020}
+.ex-card.heroi img{height:150px}
+.ex-card b{display:block;font-size:13px}
+.ex-card small{color:var(--muted);font-size:11.5px}
+.ex-card.nova{border-color:rgba(255,191,60,.6);box-shadow:0 0 0 3px rgba(255,191,60,.08)}
+.ex-card select{width:100%;margin-top:6px;background:#1a2238;color:var(--text);border:1px solid #2b3658;border-radius:8px;padding:5px;font:600 12px Inter}
+.rol{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:#1a2238;font-size:11px;font-weight:700;color:var(--gold1)}
+
 /* toasts */
 .toasts{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;gap:10px;z-index:99}
 .toast{padding:14px 18px;border-radius:14px;background:#151d31;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.4);font-weight:600;font-size:14px;max-width:380px;animation:entra .3s}
@@ -229,6 +242,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     </div>
     <nav id="nav">
       <button data-p="tauler" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Tauler</button>
+      <button data-p="exercit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Exèrcit</button>
       <button data-p="base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Última base</button>
       <button data-p="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Historial</button>
       <button data-p="ajustos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ajustos</button>
@@ -304,6 +318,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
             <div class="card" id="miniBase" style="cursor:pointer"><h3>Última base <span class="extra">veure-la →</span></h3><div id="miniBaseC" class="empty">Encara no n'he analitzat cap.</div></div>
           </div>
         </div>
+      </section>
+
+      <!-- ================= EXÈRCIT ================= -->
+      <section class="page" id="p-exercit">
+        <div class="card" style="margin-bottom:18px"><h3>Com funciona</h3>
+          <div class="val-text" style="margin:0">Cada vegada que el bot passa per la pantalla <b>Mi ejército</b> mira quines tropes, herois i encanteris portes,
+          i a la batalla els fa servir segons el que són. Si hi ha alguna carta que no coneix, surt marcada en <b style="color:var(--amber)">groc</b>:
+          tria què és al desplegable i ja la reconeixerà sempre.</div></div>
+        <div id="exCont"><div class="card empty">Encara no he vist la pantalla de l'exèrcit. Prem INICIAR i ho veuré a la primera batalla.</div></div>
+        <div class="card" style="margin-top:4px"><h3>A la barra de batalla</h3><div class="army" id="exBarra"><div class="empty">Es mira a la primera base.</div></div></div>
       </section>
 
       <!-- ================= ÚLTIMA BASE ================= -->
@@ -387,7 +411,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>n==null?'—':Number(n).toLocaleString('ca-ES');
 const curt=n=>{if(n==null)return'—';n=Number(n);if(Math.abs(n)>=1e6)return(n/1e6).toFixed(n>=1e7?1:2).replace('.',',')+'M';if(Math.abs(n)>=1e3)return Math.round(n/1e3)+'k';return String(n)};
-const TITOLS={tauler:'Tauler',base:'Última base',historial:'Historial',ajustos:'Ajustos',eines:'Eines'};
+const TITOLS={tauler:'Tauler',exercit:'El teu exèrcit',base:'Última base',historial:'Historial',ajustos:'Ajustos',eines:'Eines'};
 let pagina='tauler', ultimLog=0, st={}, cfg=null, ultimaImatge=0, ultimsAtacs=-1;
 
 function toast(t,tipus=''){const d=document.createElement('div');d.className='toast '+tipus;d.textContent=t;$('#toasts').append(d);setTimeout(()=>d.remove(),4500)}
@@ -397,7 +421,7 @@ function busy(on,txt){$('#busy').classList.toggle('on',on);if(txt)$('#busyTxt').
 /* navegació */
 $$('#nav button').forEach(b=>b.onclick=()=>anar(b.dataset.p));
 function anar(p){pagina=p;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));$('#titol').textContent=TITOLS[p];
-  if(p==='historial')carregarHistorial();if(p==='ajustos')carregarConfig();if(p==='base')pintarBase(st.base,true)}
+  if(p==='historial')carregarHistorial();if(p==='ajustos')carregarConfig();if(p==='base')pintarBase(st.base,true);if(p==='exercit')carregarExercit()}
 $('#miniBase').onclick=()=>anar('base');
 
 /* estrelles */
@@ -520,6 +544,19 @@ function pintarObjectiu(){if(!objCfg)return;$$('#objSeg button').forEach(b=>b.cl
 async function desarObjectiu(){pintarObjectiu();await api('/api/config',{objectiu:objCfg})}
 $$('#objSeg button').forEach(b=>b.onclick=()=>{objCfg.mode=b.dataset.m;desarObjectiu();toast('Objectiu: '+b.textContent.trim(),'ok')});
 carregarObjectiu();
+
+/* exèrcit */
+const NOM_ROL={drac:'força principal',globus:'a les defenses',tanc:'tanc',suport:'suport',neteja:'neteja',embut:'obre camí',centinela:'protegeix',heroi_aire:'heroi aeri',heroi:'heroi',furia:'sobre les tropes',congelacio:'a les defenses',dany:'mal a defenses',setge:'cap al nucli'};
+async function carregarExercit(){const r=await api('/api/exercit');const c=r.cartes||[];
+  const opcions=Object.entries(r.opcions).map(([g,ll])=>`<optgroup label="${g}">`+ll.map(o=>`<option value="${o.id}">${o.nom}</option>`).join('')+'</optgroup>').join('');
+  const SEC={heroi:'Herois',tropa:'Tropes',encanteri:'Encanteris',setge:'Màquines de setge',castell:'Castell del clan'};
+  if(!c.length){$('#exCont').innerHTML='<div class="card empty">Encara no he vist la pantalla de l\'exèrcit. Prem INICIAR i ho veuré a la primera batalla.</div>'}
+  else $('#exCont').innerHTML=Object.entries(SEC).map(([k,t])=>{const ll=c.filter(x=>x.categoria===k);if(!ll.length)return'';
+    return `<div class="card ex-sec"><h3>${t}</h3><div class="ex-grid">`+ll.map(x=>`<div class="ex-card ${k==='heroi'?'heroi':''} ${x.id?'':'nova'}"><img src="${x.img}">
+      ${x.id?`<b>${x.nom}</b><small>${x.quantitat&&k!=='heroi'?'x'+x.quantitat:''}</small>`:`<b style="color:var(--amber)">Què és?</b><select data-f="${x.fitxer}"><option value="">— tria —</option>${opcions}</select>`}</div>`).join('')+'</div></div>'}).join('');
+  $$('#exCont select').forEach(sel=>sel.onchange=async()=>{if(!sel.value)return;const q=await api('/api/etiquetar',{fitxer:sel.dataset.f,id:sel.value});
+    toast(q.ok?'Après! A partir d\'ara la reconeixeré.':'No s\'ha pogut desar',q.ok?'ok':'err');carregarExercit()});
+  const b=r.barra||[];$('#exBarra').innerHTML=b.length?b.map(t=>`<div class="troop"><img src="${t.img||('/slots/'+t.icona+'.png')}"><span>${t.nom}</span><span class="rol">${NOM_ROL[t.rol]||t.rol}</span></div>`).join(''):'<div class="empty">Es mira a la primera base.</div>'}
 
 /* actualitzacions */
 async function comprovarUpd(manual){const r=await api('/api/versio');
