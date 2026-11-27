@@ -430,6 +430,46 @@ def descobrir_cartes():
     return net
 
 
+def descobrir_cartes_imatge(img):
+    """Troba les cartes de la barra pels espais foscos entre elles (sense clicar ni prémer res).
+    Tipus: les primeres N són tropes i després la màquina de setge (segons la pantalla 'Mi ejército');
+    les que no tenen comptador 'xN' a dalt són herois; la resta, encanteris."""
+    import cv2
+    h, w = img.shape[:2]
+    band = img[int(h * 0.861):int(h * 0.981)]
+    v = cv2.cvtColor(band, cv2.COLOR_BGR2HSV)[:, :, 2]
+    gap = (v < 75).mean(axis=0) > 0.88
+    runs, st = [], None
+    for x, o in enumerate(~gap):
+        if o and st is None:
+            st = x
+        if (not o or x == len(gap) - 1) and st is not None:
+            if 0.049 * w <= x - st <= 0.071 * w:
+                runs.append((st, x))
+            st = None
+    ex = estat_ui.get("exercit_pantalla") or []
+    n_t = len([c for c in ex if c["categoria"] == "tropa"])
+    n_s = 1 if any(c["categoria"] == "setge" or (c["categoria"] == "castell" and c.get("tipus") == "setge") for c in ex) else 0
+    out = []
+    vist_heroi = False
+    for i, (a, b) in enumerate(runs):
+        top = cv2.cvtColor(img[int(h * 0.859):int(h * 0.891), a + int((b - a) * 0.45):b - 4], cv2.COLOR_BGR2HSV)
+        te_comptador = ((top[:, :, 2] > 215) & (top[:, :, 1] < 45)).mean() > 0.06
+        if ex and i < n_t:
+            cat = "tropa"
+        elif ex and i < n_t + n_s:
+            cat = "setge"
+        elif not te_comptador and (not vist_heroi or out[-1][1] == "heroi"):
+            cat = "heroi"
+            vist_heroi = True
+        elif not ex and not vist_heroi:
+            cat = "tropa"
+        else:
+            cat = "encanteri"
+        out.append((f"c{i + 1}", cat, a / w, b / w))
+    return out
+
+
 def descobrir_cartes_clic():
     """Com descobrir_cartes però CLICANT (Google Play Games no sempre accepta tecles simulades).
     Clica al llarg de la barra; la carta clicada s'aixeca i així en sabem els límits."""
@@ -520,7 +560,9 @@ def reconeixer_exercit(img):
         slots = exercit_cache["slots"]
     else:
         log("   Mirant on és cada carta a la barra...")
-        cartes = descobrir_cartes_clic()
+        cartes = descobrir_cartes_imatge(img)
+        if len(cartes) < 3:
+            cartes = descobrir_cartes_clic()
         h, w = img.shape[:2]
         amb_crop = [(t, c, x0, x1, img[int(h * 0.855):int(h * 0.985), int(x0 * w):int(x1 * w)]) for t, c, x0, x1 in cartes]
         ids = exercit.assignar_barra(amb_crop, estat_ui.get("exercit_pantalla") or [])
