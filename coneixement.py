@@ -66,6 +66,7 @@ CARTES = {
     "murcielagos": ("Ratpenats", "encanteri", {"rol": "dany"}),
     "recarga": ("Recàrrega", "encanteri", {"rol": "furia"}),
     "renaixement": ("Renaixement", "encanteri", {"rol": "furia"}),
+    "creixement": ("Creixement", "encanteri", {"rol": "congelacio"}),
     "supercomandant": ("Supercomandant", "encanteri", {"rol": "furia"}),
 }
 

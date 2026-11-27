@@ -1,3 +1,6 @@
+1.3.1
+- Biblioteca de cartes ampliada amb les icones del laboratori: 28 cartes noves (drac, P.E.K.K.A, montapuercos, gòlem, gos de lava, llamp, verí, terratrèmol, rapidesa...).
+
 1.3.0
 - NOU: llegeix la pantalla "Mi ejército" i sap quines tropes, herois, encanteris i màquines portes.
 - Pàgina nova "Exèrcit": hi veus les teves cartes i pots etiquetar les que no conegui (només un cop).
