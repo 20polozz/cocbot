@@ -1,3 +1,6 @@
+1.0.6
+- Màquina de setge: un sol clic i al mapa; detecta que és al camp per la barra de vida i ja no la fa explotar.
+
 1.0.5
 - Màquina de setge: prova clic, tecla Z, doble clic i toc llarg per seleccionar-la, i comprova dues vegades que s'hagi gastat.
 

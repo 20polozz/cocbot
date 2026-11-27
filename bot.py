@@ -277,49 +277,34 @@ def llencar_un(s, costat, t, rapid=False):
     return False
 
 
-def _gastat(s):
-    """Slot gris dues vegades seguides (per no confondre's amb efectes de la pantalla)."""
-    if not slot_buit(s):
-        return False
-    dormir(0.4)
-    return slot_buit(s)
+def barra_vida(s):
+    """Quan una màquina de setge o un heroi és al camp, surt una barra de vida verda sobre el slot."""
+    import cv2
+    x, y = s["pos"]
+    c = fin.captura_zona(x - 0.029, 0.825, x + 0.029, 0.855)
+    hsv = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)
+    verd = (hsv[:, :, 0] >= 35) & (hsv[:, :, 0] <= 85) & (hsv[:, :, 1] > 110) & (hsv[:, :, 2] > 140)
+    return verd.mean() > 0.1
 
 
 def llencar_setge(s, costat, t):
-    """La màquina de setge es llença com una tropa més. Si va sense tropes del castell,
-    el joc mostra un avís en tocar-la i pot no quedar seleccionada: provem diverses maneres."""
-    def seleccionar(manera):
-        fin.activar()
-        x, y = fin.a_pantalla(*s["pos"])
-        if manera == "clic":
-            pyautogui.click(x, y)
-        elif manera == "tecla":
-            pyautogui.press((s.get("tecla") or "z").lower())
-        elif manera == "doble":
-            pyautogui.click(x, y)
-            time.sleep(0.5)
-            pyautogui.click(x, y)
-        elif manera == "llarg":
-            pyautogui.moveTo(x, y)
-            pyautogui.mouseDown()
-            time.sleep(0.7)
-            pyautogui.mouseUp()
+    """Com una tropa més: UN clic al slot i tocar el mapa. Està llençada quan surt la barra de vida.
+    Mai tornem a tocar el slot un cop llençada (activaria la seva habilitat i explotaria)."""
+    cands = [c for c in ordenar(candidats(costat), costat, t) if (costat, c[0], c[1]) not in dolents][:24]
+    for i, c in enumerate(cands):
+        if barra_vida(s):
+            log(f"   {s['nom']} llençada")
+            return True
+        if i % 6 == 0:                      # (re)seleccionar només si encara no és al camp
+            fin.activar()
+            clicar(fin, *s["pos"], jitter=0.002)
+            dormir(0.4)
+        clic(*c[2])
         dormir(0.5)
-
-    cands = [c for c in ordenar(candidats(costat), costat, t) if (costat, c[0], c[1]) not in dolents][:8]
-    for manera in ("clic", "tecla", "doble", "llarg"):
-        seleccionar(manera)
-        try:
-            visio.desar_encanteri(fin.captura(), f"SETGE seleccionat ({manera})", None, None)
-        except Exception:
-            pass
-        for c in cands:
-            clic(*c[2])
-            dormir(0.35)
-            if _gastat(s):
-                log(f"   {s['nom']} llençada (seleccionada amb: {manera})")
-                return True
-    log(f"   {s['nom']}: no l'he pogut llençar amb cap manera (clic, tecla Z, doble clic, toc llarg)")
+    if barra_vida(s):
+        log(f"   {s['nom']} llençada")
+        return True
+    log(f"   {s['nom']}: no l'he pogut llençar")
     return False
 
 
