@@ -302,13 +302,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <!-- ================= HISTORIAL ================= -->
       <section class="page" id="p-historial">
         <div class="grid stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px">
-          <div class="card stat"><div class="n" id="hTot">0</div><div class="l">Atacs registrats</div></div>
+          <div class="card stat"><div class="n" id="hTot">0</div><div class="l">Atacs d'aquesta sessió</div></div>
           <div class="card stat"><div class="n" id="hMitja">—</div><div class="l">% mitjà</div></div>
           <div class="card stat"><div class="n gold" id="hOr">0</div><div class="l">Or total</div></div>
           <div class="card stat"><div class="n elx" id="hElx">0</div><div class="l">Elixir total</div></div>
         </div>
-        <div class="card" style="margin-bottom:18px"><h3>% de destrucció dels últims atacs</h3><svg class="chart" id="chart"></svg></div>
-        <div class="card"><h3>Atacs</h3><div style="overflow:auto;max-height:420px"><table><thead><tr><th>Dia</th><th>Hora</th><th>Costat</th><th>Estrelles</th><th>Destrucció</th><th>Or</th><th>Elixir</th><th>Valoració</th><th>Durada</th></tr></thead><tbody id="hTaula"></tbody></table></div></div>
+        <div class="card" style="margin-bottom:18px"><h3>% de destrucció · sessió actual</h3><svg class="chart" id="chart"></svg></div>
+        <div class="card"><h3>Atacs d'aquesta sessió <span class="extra">des que has obert CocBot</span></h3><div style="overflow:auto;max-height:420px"><table><thead><tr><th>Dia</th><th>Hora</th><th>Costat</th><th>Estrelles</th><th>Destrucció</th><th>Or</th><th>Elixir</th><th>Valoració</th><th>Durada</th></tr></thead><tbody id="hTaula"></tbody></table></div></div>
       </section>
 
       <!-- ================= AJUSTOS ================= -->
@@ -456,13 +456,13 @@ async function carregarHistorial(){const h=await api('/api/historial');const v=h
   $('#hTot').textContent=h.length;$('#hMitja').textContent=v.length?Math.round(v.reduce((s,a)=>s+a.dany,0)/v.length)+'%':'—';
   $('#hOr').textContent=curt(h.reduce((s,a)=>s+(a.or||0),0));$('#hElx').textContent=curt(h.reduce((s,a)=>s+(a.elixir||0),0));
   const col=d=>d==null?'#2b3658':d>=100?'#3ee08f':d>=50?'#ffc21f':'#ff5d6c';
-  $('#hTaula').innerHTML=h.slice().reverse().map(a=>`<tr><td>${a.data||''}</td><td>${a.hora}</td><td><b>${a.costat}</b></td><td style="color:#ffc21f;letter-spacing:2px">${a.estrelles==null?'—':'★'.repeat(a.estrelles)+'<span style="color:#2b3658">'+'★'.repeat(3-a.estrelles)+'</span>'}</td><td><span class="pct" style="background:${col(a.dany)}22;color:${col(a.dany)}">${a.dany==null?'?':a.dany+'%'}</span></td><td style="color:var(--gold1);font-weight:700">${a.or==null?'—':'+'+fmt(a.or)}</td><td style="color:var(--elx1);font-weight:700">${a.elixir==null?'—':'+'+fmt(a.elixir)}</td><td style="color:var(--muted)">${a.valoracio||''}</td><td style="color:var(--muted)">${a.durada?Math.floor(a.durada/60)+'m '+a.durada%60+'s':''}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">Encara no hi ha atacs.</td></tr>';
+  $('#hTaula').innerHTML=h.slice().reverse().map(a=>`<tr><td>${a.data||''}</td><td>${a.hora}</td><td><b>${a.costat}</b></td><td style="color:#ffc21f;letter-spacing:2px">${a.estrelles==null?'—':'★'.repeat(a.estrelles)+'<span style="color:#2b3658">'+'★'.repeat(3-a.estrelles)+'</span>'}</td><td><span class="pct" style="background:${col(a.dany)}22;color:${col(a.dany)}">${a.dany==null?'?':a.dany+'%'}</span></td><td style="color:var(--gold1);font-weight:700">${a.or==null?'—':'+'+fmt(a.or)}</td><td style="color:var(--elx1);font-weight:700">${a.elixir==null?'—':'+'+fmt(a.elixir)}</td><td style="color:var(--muted)">${a.valoracio||''}</td><td style="color:var(--muted)">${a.durada?Math.floor(a.durada/60)+'m '+a.durada%60+'s':''}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">Encara no hi ha atacs en aquesta sessió.</td></tr>';
   const ult=h.slice(-30), svg=$('#chart'), W=svg.clientWidth||900, H=220, pad=30, bw=(W-pad*2)/Math.max(ult.length,1);
   let s=`<line x1="${pad}" x2="${W-pad}" y1="${H-pad}" y2="${H-pad}" stroke="#25304a"/>`;
   [50,100].forEach(y=>{const yy=H-pad-(H-pad*2)*y/100;s+=`<line x1="${pad}" x2="${W-pad}" y1="${yy}" y2="${yy}" stroke="#1c2540" stroke-dasharray="4 6"/><text x="4" y="${yy+4}" fill="#5b6580" font-size="11">${y}%</text>`});
   ult.forEach((a,i)=>{const d=a.dany||0,h2=(H-pad*2)*d/100,x=pad+i*bw+bw*.18,w=bw*.64;s+=`<rect x="${x}" y="${H-pad-h2}" width="${w}" height="${Math.max(h2,2)}" rx="5" fill="${col(a.dany)}"><title>${a.hora} · ${a.dany??'?'}%</title></rect>`;
     if(bw>26)s+=`<text x="${x+w/2}" y="${H-pad-h2-6}" fill="#c9d2ea" font-size="11" text-anchor="middle" font-weight="700">${a.dany??''}</text>`});
-  if(!ult.length)s+=`<text x="${W/2}" y="${H/2}" fill="#5b6580" text-anchor="middle" font-size="14">Encara no hi ha atacs</text>`;
+  if(!ult.length)s+=`<text x="${W/2}" y="${H/2}" fill="#5b6580" text-anchor="middle" font-size="14">Encara no hi ha atacs en aquesta sessió</text>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s}
 
 /* ajustos */

@@ -30,6 +30,7 @@ import visio    # noqa: E402
 from comu import desar_config  # noqa: E402
 
 TITOL = "CocBot"
+INICI_SESSIO = time.time()      # l'historial només mostra els atacs des que s'ha obert CocBot
 registre = deque(maxlen=800)
 comptador = [0]
 fil_bot = [None]
@@ -226,7 +227,7 @@ def desar_config_ui(dades):
 def historial():
     try:
         with open(bot.FITXER_ATACS, encoding="utf-8") as f:
-            return json.load(f)[-200:]
+            return [a for a in json.load(f) if a.get("ts", 0) >= INICI_SESSIO][-200:]
     except Exception:
         return []
 

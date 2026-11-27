@@ -1,3 +1,6 @@
+1.0.3
+- L'historial només mostra els atacs de la sessió actual (des que obres CocBot).
+
 1.0.2
 - La finestra de CocBot ja no ofereix traduir la pàgina.
 

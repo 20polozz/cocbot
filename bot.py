@@ -723,7 +723,7 @@ def guardar_atac(an, costat, estimacio, ini, fi_rec, durada):
     dany = estat_ui.get("dany")
     if dany == 100:
         estat_ui["estrelles"] = 3
-    reg = {"data": datetime.now().strftime("%Y-%m-%d"), "hora": datetime.now().strftime("%H:%M"),
+    reg = {"ts": time.time(), "data": datetime.now().strftime("%Y-%m-%d"), "hora": datetime.now().strftime("%H:%M"),
            "costat": costat, "dany": dany, "estrelles": estat_ui.get("estrelles"), "or": guany["or"], "elixir": guany["elixir"],
            "boti_base": list(an["boti"]), "valoracio": estimacio.split("  ")[0], "durada": round(durada)}
     estat_ui["atacs"] += 1
