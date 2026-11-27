@@ -1,0 +1,32 @@
+COCBOT - bot d'atac per a Clash of Clans
+========================================
+AVÍS: Supercell prohibeix els bots i pot banejar el compte.
+
+PRIMER COP
+  1. INSTALLAR.bat  -> instal·la el necessari i crea la icona "CocBot" a l'escriptori.
+  2. (Recomanat) Copia aquí la carpeta "ia" si ja tens la IA entrenada,
+     o entrena-la des de CocBot -> Eines -> Entrenar la IA.
+
+FER-LO SERVIR
+  1. Obre el Clash of Clans a PANTALLA COMPLETA (F11) i queda't al poble.
+  2. Obre CocBot (icona de l'escriptori, o COCBOT.bat).
+  3. Prem el botó gran INICIAR. CocBot s'amaga sol perquè no tapi el joc.
+       F10 = pausa (CocBot torna a sortir) / continuar
+       F12 = aturar
+       Emergència: ratolí a la cantonada de DALT A L'ESQUERRA.
+
+PANTALLES DE COCBOT
+  Tauler       -> iniciar/aturar, estat en directe, % de la batalla, botí guanyat,
+                  registre i exèrcit detectat.
+  Última base  -> imatge de l'anàlisi, defenses, perill per costat i per què l'ha atacada o saltada.
+  Historial    -> tots els atacs amb el % i el botí, i un gràfic.
+  Ajustos      -> botí mínim, exigència, límits... (amb lliscadors).
+  Eines        -> prova de botons, analitzar base, veure punts, entrenar la IA.
+
+SI TENS DOS MONITORS
+  Ajustos -> "Mantenir CocBot visible mentre ataca", i posa el joc a l'altre monitor.
+
+SI ALGUNA COSA FALLA
+  Obre COCBOT_AMB_CONSOLA.bat (mostra els errors) i envia'n una captura,
+  juntament amb analisi\registre.txt.
+  Els .bat antics (INICIAR, PROVA, ANALITZAR...) encara funcionen en mode consola.

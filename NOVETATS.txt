@@ -1,0 +1,3 @@
+1.0.0
+- Primera versió pública de CocBot: interfície, botó flotant, IA de defenses,
+  atac per fases amb fúries i congelacions que segueixen els dracs.

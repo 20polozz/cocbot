@@ -1,0 +1,6 @@
+__pycache__/
+analisi/
+ia/*
+!ia/model.pt
+yolov8n.pt
+*.nou
