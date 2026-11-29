@@ -462,3 +462,17 @@ def llegir_estrelles(img):
         return min(n, 3)
     except Exception:
         return None
+
+
+def llegir_estrelles_bb(img):
+    """Aldea del constructor: les estrelles són daurades (o platejades), no blanques."""
+    try:
+        h, w = img.shape[:2]
+        c = img[int(0.765 * h):int(0.825 * h), int(0.855 * w):int(0.94 * w)]
+        hsv = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)
+        m = (((hsv[:, :, 0] >= 10) & (hsv[:, :, 0] <= 35) & (hsv[:, :, 1] > 120) & (hsv[:, :, 2] > 170)) |
+             ((hsv[:, :, 2] > 200) & (hsv[:, :, 1] < 60))).astype(np.uint8)
+        _, _, st, _ = cv2.connectedComponentsWithStats(m)
+        return sum(1 for s in st[1:] if s[2] > 15 * w / 1920 and s[3] > 18 * h / 1080 and s[4] > 150 * (w / 1920) ** 2)
+    except Exception:
+        return None

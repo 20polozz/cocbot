@@ -220,6 +220,18 @@ def candidats(costat):
 
 
 # ================================================================== slots
+def punt_mapa(costat, t, endins):
+    """Punt a la fracció t de la vora del costat, 'endins' cap al centre (mateixes unitats que candidats)."""
+    vora = cfg["mapa_vora"]
+    a, b = (vora[k] for k in COSTATS_VORA[costat])
+    cx, cy = cfg["centre"]
+    x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+    dx, dy = (cx - x) * 16 / 9, cy - y
+    d = math.hypot(dx, dy) or 1
+    px, py = x + dx / d * endins * 9 / 16, y + dy / d * endins
+    return min(max(px, 0.02), 0.98), min(max(py, 0.10), 0.83)
+
+
 def triar_slot(s):
     dormir(0)
     fin.activar()

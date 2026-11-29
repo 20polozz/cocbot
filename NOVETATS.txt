@@ -1,3 +1,9 @@
+1.5.2
+- Aldea del constructor: quan la 1a base arriba al 100% (3 estrelles), passa a la 2a i hi llença les tropes que han sobreviscut, l'heroi i els reforços.
+- Llença les tropes molt més ràpid (abans tardava 25 s).
+- La carta de reserva es llença si la fase 1 no avança, si han caigut les tropes o si s'acaba el temps.
+- Llegeix bé les estrelles daurades del constructor.
+
 1.5.1
 - Actualitzacions des del codi de GitHub (com abans): prem Actualitzar a CocBot.
 - Inclou l'aldea del constructor amb detecció automàtica d'aldea.

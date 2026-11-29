@@ -144,17 +144,44 @@ def _amb_mapa_bb(f, *a, **k):
         bot.cfg.update(antic)
 
 
+def _rapid(s, costat, n, t0, t1):
+    """Aquí gairebé tot fora de la línia vermella és vàlid: tocs seguits i comprovem al final."""
+    bot.triar_slot(s)
+    for ronda in range(4):
+        prof = bot.prof_bona.get(costat, 0.16) + (-0.04, 0.0, -0.08, 0.04)[ronda]
+        for i in range(n):
+            t = t0 + (t1 - t0) * (i + 0.5) / max(1, n)
+            bot.clic(*bot.punt_mapa(costat, t, prof), jitter=0.004)
+            bot.dormir(0.06)
+        bot.dormir(0.25)
+        if bot.slot_buit(s) or _desplegada(s):
+            return True
+        bot.triar_slot(s)
+    return False
+
+
+def _desplegada(s):
+    """A l'aldea del constructor, una carta llençada es veu amb '0x' (o gris si han mort)."""
+    import visio as v
+    x, _ = s["pos"]
+    img = bot.fin.captura()
+    h, w = img.shape[:2]
+    zona = (x - 0.012, 0.853, x + 0.032, 0.888)
+    n = v.llegir_numero(img, zona, treure_ultim=True)
+    return n == 0
+
+
 def _llencar_grup(slots, costat):
     bot.prof_bona.setdefault(costat, 0.16)     # a prop de la línia vermella, perquè no caminin tant
     for s in [s for s in slots if s["rol"] == "tanc"]:
-        bot.llencar_tropes(s, costat, s["quantitat"], 0.4, 0.6)
+        _rapid(s, costat, s["quantitat"], 0.45, 0.55)
     if any(s["rol"] == "tanc" for s in slots):
         bot.dormir(2.0)                         # que el tanc vagi davant
     herois = [s for s in slots if s["tipus"] == "heroi"]
     for s in herois:
         bot.llencar_un(s, costat, 0.5)
     for s in [s for s in slots if s["tipus"] == "tropa" and s["rol"] != "tanc"]:
-        bot.llencar_tropes(s, costat, s["quantitat"], 0.3, 0.7)
+        _rapid(s, costat, s["quantitat"], 0.3, 0.7)
     return herois
 
 
@@ -192,6 +219,7 @@ def atacar():
     fase2 = False
     ultima_hab = {}
     ult_dany, ult_canvi = 0, time.time()
+    inici_atac = time.time()
     fi = time.time() + 200
     while time.time() < fi:
         bot.dormir(1.0)
@@ -204,24 +232,27 @@ def atacar():
             bot.estat_ui["dany"] = d
             if d != ult_dany:
                 ult_dany, ult_canvi = d, ara
-        e = visio.llegir_estrelles(img)
+        e = visio.llegir_estrelles_bb(img)
         if e is not None:
             bot.estat_ui["estrelles"] = max(bot.estat_ui.get("estrelles") or 0, e)
         _usar_habilitats(herois, ara, ultima_hab)
-        # Fase 1 encallada: llençar la reserva
-        if not fase2 and reserva and ara - ult_canvi > 12 and (d or 0) < 100:
-            bot.log("   La fase 1 s'ha encallat: llenço la reserva.")
-            _amb_mapa_bb(_llencar_grup, reserva, costat)
-            reserva = []
+        # Fase 1: llençar la reserva si s'encalla, si han mort totes les tropes o si s'acaba el temps
+        if not fase2 and reserva and (d or 0) < 100:
+            mortes = all(bot.slot_buit(s) for s in primera if s["tipus"] == "tropa")
+            if ara - ult_canvi > 8 or mortes or ara - inici_atac > 70:
+                motiu = "han caigut les tropes" if mortes else ("s'acaba el temps" if ara - inici_atac > 70 else "no avança")
+                bot.log(f"   Fase 1: {motiu}, llenço la carta de reserva.")
+                _amb_mapa_bb(_llencar_grup, reserva, costat)
+                reserva = []
         # Fase 2: la primera base al 100%
         if not fase2 and (d or 0) >= 100:
             fase2 = True
             bot.log("   100% a la primera base! Passo a la fase 2...")
-            bot.dormir(4.0)
+            bot.dormir(5.0)
             allunyar(bot.fin, bot.cfg.get("zoom", {}))
             img2 = bot.fin.captura()
-            restants = [s for s in llegir_barra(img2) if not bot.slot_buit(s)
-                        and not (s["tipus"] == "heroi" and bot.barra_vida(s))]   # herois ja al camp: no
+            # Les tropes i l'heroi que han sobreviscut tornen a la barra, i hi ha reforços: tot el que no és gris
+            restants = [s for s in llegir_barra(img2) if not bot.slot_buit(s)]
             if restants:
                 costat2 = triar_costat(img2)
                 bot.dolents.clear()
