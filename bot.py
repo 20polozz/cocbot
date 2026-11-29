@@ -697,6 +697,103 @@ def _slots_per_icones(img):
 OPOSAT = {"NE": "SO", "SO": "NE", "SE": "NO", "NO": "SE"}
 
 
+# ------------------------------------------------------------------ pla d'atac segons la base
+ultim_costat = [None]
+
+
+def _vora(costat):
+    vora = cfg["mapa_vora"]
+    return tuple(vora[k] for k in COSTATS_VORA[costat])
+
+
+def _cantonada_comuna(c1, c2):
+    """t (0 o 1) de la cantonada que comparteixen dos costats veïns, per a cada costat."""
+    comuna = set(COSTATS_VORA[c1]) & set(COSTATS_VORA[c2])
+    if not comuna:
+        return None
+    k = comuna.pop()
+    return COSTATS_VORA[c1].index(k) * 1.0, COSTATS_VORA[c2].index(k) * 1.0
+
+
+def _amenaces_costat(an, costat):
+    """Perill aeri a la meitat 'esquerra' (t<0.5) i 'dreta' del costat, i al nucli."""
+    pes = {**visio.PES_DEFAULT, **cfg.get("ia", {}).get("pesos", {})}
+    a, b = _vora(costat)
+    nucli = an.get("nucli") or tuple(cfg["centre"])
+    esq = dre = nuc = total = 0.0
+    for d in an.get("defenses") or []:
+        w = pes.get(d["classe"], 0)
+        if w <= 0:
+            continue
+        total += w
+        dd, t = visio.dist_segment((d["x"], d["y"]), a, b)
+        f = math.exp(-(dd / 0.33) ** 2)
+        if t < 0.5:
+            esq += w * f
+        else:
+            dre += w * f
+        if visio._d((d["x"], d["y"]), nucli) < 0.22:
+            nuc += w
+    return esq, dre, nuc, total
+
+
+def _t_objectiu(an, costat, classes):
+    """On (t del costat) queden els edificis que volem (logros) o la defensa aèria més propera a l'entrada."""
+    a, b = _vora(costat)
+    defs = [d for d in an.get("defenses") or [] if d["classe"] in classes]
+    if not defs:
+        return None
+    millor = min(defs, key=lambda d: visio.dist_segment((d["x"], d["y"]), a, b)[0])
+    return visio.dist_segment((millor["x"], millor["y"]), a, b)[1]
+
+
+def triar_pla(an, costat):
+    """Decideix com repartir l'atac segons on són les defenses d'aquesta base."""
+    pla = {"nom": "escampat", "text": "dracs escampats per tot el costat",
+           "dracs": [(costat, 0.1, 0.9, 1.0)], "embut": (costat, 0.1, 0.9), "centre": (costat, 0.5),
+           "entrada": visio.mig(cfg["linies"][costat])}
+    if not an.get("defenses"):
+        return pla
+    esq, dre, nuc, total = _amenaces_costat(an, costat)
+    costats = an.get("costats") or {}
+    am = {c: v["amenaca"] for c, v in costats.items()}
+    veins = {"NE": ["SE", "NO"], "SE": ["NE", "SO"], "SO": ["SE", "NO"], "NO": ["NE", "SO"]}
+    opcions = []
+    # 1) Pinça: el costat veí és gairebé igual de feble -> mig exèrcit per cada costat, junts a la cantonada
+    v = min(veins[costat], key=lambda c: am.get(c, 1e9))
+    if am and am.get(v, 1e9) <= am[costat] * 1.10 + 0.5:
+        tc = _cantonada_comuna(costat, v)
+        if tc:
+            ta, tb = tc
+            ra = (0.45, 0.95) if ta == 1 else (0.05, 0.55)
+            rb = (0.45, 0.95) if tb == 1 else (0.05, 0.55)
+            corner = visio.lerp(*_vora(costat), ta)
+            opcions.append({"nom": "pinça", "text": f"dos fronts: {costat} i {v}, tancant per la cantonada",
+                            "dracs": [(costat, *ra, 0.5), (v, *rb, 0.5)],
+                            "embut": (costat, ra[0], ra[1]), "centre": (costat, (ra[0] + ra[1]) / 2),
+                            "entrada": corner, "pes": 2})
+    # 2) Una meitat del costat és molt més perillosa -> entrem per la meitat feble
+    if max(esq, dre) > 1.6 * min(esq, dre) + 1.0:
+        r = (0.05, 0.6) if esq < dre else (0.4, 0.95)
+        opcions.append({"nom": "meitat feble", "text": f"concentrat a la meitat {'esquerra' if esq < dre else 'dreta'} del costat (l'altra és més perillosa)",
+                        "dracs": [(costat, *r, 1.0)], "embut": (costat, r[0], r[1]),
+                        "centre": (costat, (r[0] + r[1]) / 2),
+                        "entrada": visio.lerp(*_vora(costat), (r[0] + r[1]) / 2), "pes": 3})
+    # 3) Les defenses fortes són al mig -> dracs junts cap al nucli
+    if total and nuc / total > 0.45:
+        opcions.append({"nom": "nucli", "text": "dracs junts cap al nucli (allà hi ha les defenses fortes)",
+                        "dracs": [(costat, 0.25, 0.75, 1.0)], "embut": (costat, 0.15, 0.85),
+                        "centre": (costat, 0.5), "entrada": visio.mig(cfg["linies"][costat]), "pes": 2})
+    if not any(o["nom"] == "meitat feble" for o in opcions):
+        opcions.append({**pla, "pes": 2})      # el costat és equilibrat: escampar també és bona opció
+    if opcions:
+        # la més justificada, però amb una mica de varietat entre les que s'hi acosten
+        opcions.sort(key=lambda o: -o["pes"])
+        bones = [o for o in opcions if o["pes"] >= opcions[0]["pes"] - 1]
+        pla = random.choice(bones)
+    return pla
+
+
 def executar_atac(costat, an, fons):
     dolents.clear()          # la zona vermella canvia a cada base; la profunditat bona no
     bons.clear()
@@ -711,56 +808,74 @@ def executar_atac(costat, an, fons):
     def habilitat(s, quan):
         events.append((quan, lambda s=s: (triar_slot(s), log(f"   Habilitat: {s['nom']}"))))
 
-    # --- 1. Embut: herois terrestres a les dues cantonades del costat
+    pla = triar_pla(an, costat)
+    log(f"   Pla: {pla['text']}")
+    ultim_costat[0] = costat
+    ec, e0, e1 = pla["embut"]
+    cc, ct = pla["centre"]
+
+    # --- 1. Embut: herois terrestres a les dues puntes de la zona d'entrada
     pendents = []
     for i, s in enumerate(slots_per_rol("embut")):
-        if llencar_un(s, costat, 0.1 if i % 2 == 0 else 0.9, rapid=True):
+        if llencar_un(s, ec, e0 if i % 2 == 0 else e1, rapid=True):
             if s.get("habilitat"):
                 habilitat(s, time.time() + s["habilitat"])
         else:
             pendents.append(s)          # ho tornarem a provar després dels dracs
     for s in slots_per_rol("neteja"):
         meitat = s.get("quantitat", 4) // 2
-        llencar_tropes(s, costat, meitat, 0.0, 0.15)
-        llencar_tropes(s, costat, s.get("quantitat", 4) - meitat, 0.85, 1.0)
+        llencar_tropes(s, ec, meitat, max(0.0, e0 - 0.08), e0 + 0.07)
+        llencar_tropes(s, ec, s.get("quantitat", 4) - meitat, e1 - 0.07, min(1.0, e1 + 0.08))
     dormir(cfg.get("espera_embut", 1.5))
 
-    # --- 2. Força principal escampada pel costat
+    # --- 2. Força principal segons el pla
     inici = time.time()
     for s in slots_per_rol("tanc"):                  # els tancs primer, perquè rebin els cops
-        llencar_tropes(s, costat, s.get("quantitat", 5), 0.35, 0.65)
+        llencar_tropes(s, cc, s.get("quantitat", 5), ct - 0.15, ct + 0.15)
     if slots_per_rol("tanc"):
         dormir(2.5)
     for s in slots_per_rol("drac"):
         t0 = time.time()
-        n = llencar_tropes(s, costat, s.get("quantitat", 10), 0.1, 0.9)
-        log(f"   {s['nom']}: {n} llençats escampats pel costat {costat} ({time.time() - t0:.1f} s)")
+        total_d = s.get("quantitat", 10)
+        n = 0
+        for k, (dc, d0, d1, frac) in enumerate(pla["dracs"]):
+            quants = total_d - n if k == len(pla["dracs"]) - 1 else max(1, round(total_d * frac))
+            n += llencar_tropes(s, dc, quants, d0, d1)
+        zones = " + ".join(dc for dc, *_ in pla["dracs"])
+        log(f"   {s['nom']}: {n} llençats ({zones}, {time.time() - t0:.1f} s)")
     setge_ok = {}
     for s in slots_per_rol("setge"):                 # el dirigible amb els dracs, abans dels herois
         a, b = cfg["linies"][costat]
         _, t = visio.dist_segment(an.get("nucli") or tuple(cfg["centre"]), a, b)
         setge_ok[id(s)] = llencar_setge(s, costat, min(max(t, 0.2), 0.8))
+    mode, classes, _ = objectiu()
     for s in slots_per_rol("globus"):
+        # els globus van a buscar defenses: cap als edificis dels logros, o la defensa aèria més propera
+        tg = _t_objectiu(an, cc, classes) if mode == "logros" and classes else None
+        tg = tg if tg is not None else _t_objectiu(an, cc, ["AD", "Inferno", "Scattershot"])
+        if tg is None:
+            tg = ct
+        tg = min(max(tg, 0.15), 0.85)
         t0 = time.time()
-        n = llencar_tropes(s, costat, s.get("quantitat", 4), 0.3, 0.7)
-        log(f"   {s['nom']}: {n} llençats ({time.time() - t0:.1f} s){'' if slot_buit(s) else ' -- en queden!'}")
+        n = llencar_tropes(s, cc, s.get("quantitat", 4), tg - 0.15, tg + 0.15)
+        log(f"   {s['nom']}: {n} llençats cap a t={tg:.2f} ({time.time() - t0:.1f} s){'' if slot_buit(s) else ' -- en queden!'}")
     for s in slots_per_rol("suport"):
-        llencar_tropes(s, costat, s.get("quantitat", 5), 0.3, 0.7)
+        llencar_tropes(s, cc, s.get("quantitat", 5), ct - 0.2, ct + 0.2)
     for s in slots_per_rol("heroi") + slots_per_rol("heroi_aire"):
-        if llencar_un(s, costat, 0.5) and s.get("habilitat"):
+        if llencar_un(s, cc, ct) and s.get("habilitat"):
             habilitat(s, time.time() + s["habilitat"])
     centinela = slots_per_rol("centinela")
     for s in centinela:
-        llencar_un(s, costat, 0.5)
+        llencar_un(s, cc, ct)
     for s in pendents:
-        if llencar_un(s, costat, 0.5) and s.get("habilitat"):
+        if llencar_un(s, cc, ct) and s.get("habilitat"):
             habilitat(s, time.time() + s["habilitat"])
     for s in slots_per_rol("setge"):                 # segon intent si abans no ha pogut
         if not setge_ok.get(id(s)):
             llencar_setge(s, costat, 0.5)
 
     # --- 3. Fase reactiva: seguir els dracs i tirar encanteris on són
-    fase_reactiva(an, fons, obj, inici, events, centinela, visio.mig(cfg["linies"][costat]))
+    fase_reactiva(an, fons, obj, inici, events, centinela, pla["entrada"])
 
     # Si ha quedat alguna tropa sense llençar, la tirem pel mateix costat
     for s in cfg["slots"]:
@@ -987,6 +1102,15 @@ def valorar(an):
             logros_ok = hi_ha >= minim_logros
             if not logros_ok:
                 motius.append(f"només {hi_ha} edificis dels que busques (mínim {minim_logros})")
+        else:
+            puntuacio = {c: v["amenaca"] for c, v in an["costats"].items()}
+        # Si hi ha costats pràcticament igual de bons, no repetim sempre el mateix
+        m = puntuacio[costat]
+        empats = [c for c, v in puntuacio.items() if v <= m + max(0.4, abs(m) * 0.06)]
+        if len(empats) > 1:
+            opcions = [c for c in empats if c != ultim_costat[0]] or empats
+            costat = random.choice(opcions)
+            an["empat"] = empats
         am = an["costats"][costat]["amenaca"]
         anteriors = [x for x in historial[-60:] if x is not None]
         n_apr = d.get("bases_aprenentatge", 5)
@@ -1032,7 +1156,9 @@ def mostrar_analisi(an, costat, estimacio):
         imp = [f"{compte[k]} {k}" for k in ("AD", "Inferno", "Scattershot", "Eagle", "AirSweeper", "monolith") if k in compte]
         log(f"   Defenses aèries vistes: {', '.join(imp) if imp else 'cap'}  (amenaça total {an['amenaca_total']})")
         txt = "  ".join(f"{c}:{v['amenaca']}" for c, v in an["costats"].items())
-        log(f"   Perill per costat: {txt}  -> més feble: {costat}")
+        emp = an.get("empat")
+        log(f"   Perill per costat: {txt}  -> ataco per {costat}" +
+            (f" (gairebé iguals: {', '.join(emp)}; vario)" if emp else ""))
         log(f"   Ajuntament: {'trobat' if an.get('th') else 'no trobat (apunto al centre)'}")
     log(f"   Valoració: {estimacio}")
 

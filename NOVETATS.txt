@@ -1,3 +1,12 @@
+1.6.4
+- Pla d'atac segons la base (surt al registre com "Pla: ..."):
+  · escampat per tot el costat, si el costat és equilibrat;
+  · meitat feble: si una meitat del costat té molt més perill, els dracs entren per l'altra;
+  · nucli: si les defenses fortes són al mig, els dracs van junts cap al centre;
+  · pinça: si el costat del costat és igual de fluix, mig exèrcit per cada costat tancant per la cantonada.
+- Els globus esquelet van cap als edificis dels logros (en mode Logros) o cap a la defensa aèria més propera.
+- Si dos o més costats són gairebé igual de fluixos, en tria un i no repeteix sempre el mateix.
+
 1.6.3
 - Reconeix bé el Gran Centinela i el Príncep dels esbirros a la pantalla de l'exèrcit (amb l'aspecte que tenen ara).
 
