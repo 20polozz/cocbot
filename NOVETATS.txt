@@ -1,3 +1,6 @@
+1.6.2
+- Eines → Actualitzacions: quan ja tens l'última versió, també et mostra les novetats de la versió que tens.
+
 1.6.1
 - Dirigible (màquina de setge): abans es donava per llençat quan veia la barra verda de la carta del costat (Gran Centinela) i no el tirava mai. Ara només el dona per llençat si la seva carta canvia de veritat, i ho torna a provar si cal.
 - El dirigible es llença just després dels electrodracs.
