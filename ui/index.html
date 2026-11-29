@@ -400,7 +400,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <div class="card tool"><div class="head"><div class="tico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7h6l2 2h10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div><div><h4>Carpeta d'anàlisis</h4><p>Imatges de cada base, el registre complet i l'historial d'atacs.</p></div></div>
             <div><button class="btn" id="tCarpeta">Obrir carpeta</button></div></div>
           <div class="card tool" id="cardUpd"><div class="head"><div class="tico i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></div><div><h4>Actualitzacions</h4><p id="updTxt">Comprovant si hi ha una versió nova...</p></div></div>
-            <div><button class="btn" id="tComprovar">Comprovar</button> <button class="btn gold" id="tActualitzar" style="display:none">Actualitzar ara</button></div><div class="res" id="rUpd"></div></div>
+            <div><button class="btn" id="tComprovar">Comprovar</button> <button class="btn gold" id="tActualitzar" style="display:none">Actualitzar ara</button></div><div class="res" id="rUpd" style="white-space:pre-line"></div></div>
           <div class="card tool"><div class="head"><div class="tico" style="background:rgba(255,255,255,.06)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></div><div><h4>Tancar CocBot</h4><p>Atura el bot i tanca el programa.</p></div></div>
             <div><button class="btn red" id="tSortir">Tancar</button></div></div>
         </div>
@@ -574,6 +574,8 @@ async function comprovarUpd(manual){const r=await api('/api/versio');
   $('#bUpd').style.display=r.nova?'flex':'none';$('#tActualitzar').style.display=r.nova?'inline-flex':'none';
   $('#updTxt').innerHTML=r.nova?'Hi ha una versió nova: <b style="color:var(--green)">'+r.remota+'</b> (tens la '+r.local+'). La IA, els ajustos i l\'historial es mantenen.':'Tens l\'última versió ('+r.local+') ✓';
   if(r.nova&&r.novetats){$('#rUpd').classList.add('on');$('#rUpd').textContent=r.novetats}
+  else if(r.novetats){const blocs=r.novetats.split(/\n\s*\n/).filter(b=>b.trim());const meu=blocs.find(b=>b.trim().startsWith(r.local))||blocs[0];
+    $('#rUpd').classList.add('on');$('#rUpd').textContent='Novetats de la teva versió:\n'+meu.trim()}
   if(manual&&!r.nova)toast('Ja tens l\'última versió ✓','ok')}
 $('#tComprovar').onclick=()=>comprovarUpd(true);
 $('#bUpd').onclick=()=>{anar('eines');document.getElementById('cardUpd').scrollIntoView({behavior:'smooth'})};
