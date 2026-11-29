@@ -154,10 +154,23 @@ def _rapid(s, costat, n, t0, t1):
             bot.clic(*bot.punt_mapa(costat, t, prof), jitter=0.004)
             bot.dormir(0.06)
         bot.dormir(0.25)
-        if bot.slot_buit(s) or _desplegada(s):
+        if not disponible(s):
             return True
         bot.triar_slot(s)
     return False
+
+
+def disponible(s):
+    """Carta amb el fons BLAU = encara es pot llençar. Fons gris = ja llençada
+    (si la imatge encara té color, les tropes són vives al camp; si és tota grisa, han mort)."""
+    x, _ = s["pos"]
+    reg = cv2.cvtColor(bot.fin.captura_zona(x - 0.026, 0.861, x - 0.0104, 0.878), cv2.COLOR_BGR2HSV)
+    return reg[:, :, 1].mean() > 80
+
+
+def viva(s):
+    """Tropes llençades que encara són vives (imatge amb color sobre fons gris)."""
+    return not disponible(s) and not bot.slot_buit(s)
 
 
 def _desplegada(s):
@@ -185,11 +198,21 @@ def _llencar_grup(slots, costat):
     return herois
 
 
-def _usar_habilitats(herois, ara, ultima):
+HABILITAT_UN_COP = {"tanc": 5.0}           # Gegant boxejador: escut ~5 s després d'entrar en combat
+
+
+def _usar_habilitats(herois, ara, ultima, un_cop=None):
     for s in herois:
-        if ara - ultima.get(s["nom"], 0) > 4.5:
+        if ara - ultima.get(s["tecla"], 0) > 4.5:
             bot.triar_slot(s)                   # tocar la carta = activar l'habilitat si està carregada
-            ultima[s["nom"]] = ara
+            ultima[s["tecla"]] = ara
+    for item in list(un_cop or []):
+        s, quan = item
+        if ara >= quan:
+            if viva(s):
+                bot.triar_slot(s)
+                bot.log(f"   Habilitat: {s['nom']}")
+            un_cop.remove(item)
 
 
 def atacar():
@@ -213,7 +236,9 @@ def atacar():
     reserva = [tropes[-1]] if len(tropes) >= 4 else []          # una carta per a la 2a fase
     primera = [s for s in slots if s not in reserva]
     bot.dolents.clear()
+    t_desp = time.time()
     herois = _amb_mapa_bb(_llencar_grup, primera, costat)
+    un_cop = [(s, t_desp + HABILITAT_UN_COP[s["rol"]]) for s in primera if s["rol"] in HABILITAT_UN_COP]
     bot.log(f"   Fase 1: llençat tot{' menys 1 carta per a la 2a fase' if reserva else ''}.")
 
     fase2 = False
@@ -235,11 +260,13 @@ def atacar():
         e = visio.llegir_estrelles_bb(img)
         if e is not None:
             bot.estat_ui["estrelles"] = max(bot.estat_ui.get("estrelles") or 0, e)
-        _usar_habilitats(herois, ara, ultima_hab)
+        _usar_habilitats(herois, ara, ultima_hab, un_cop)
         # Fase 1: llençar la reserva si s'encalla, si han mort totes les tropes o si s'acaba el temps
         if not fase2 and reserva and (d or 0) < 100:
-            mortes = all(bot.slot_buit(s) for s in primera if s["tipus"] == "tropa")
-            if ara - ult_canvi > 8 or mortes or ara - inici_atac > 70:
+            mortes = all(bot.slot_buit(s) for s in primera if s["tipus"] == "tropa")   # totes grises
+            if reserva and not disponible(reserva[0]):
+                reserva = []                     # ja s'ha llençat
+            elif ara - ult_canvi > 8 or mortes or ara - inici_atac > 70:
                 motiu = "han caigut les tropes" if mortes else ("s'acaba el temps" if ara - inici_atac > 70 else "no avança")
                 bot.log(f"   Fase 1: {motiu}, llenço la carta de reserva.")
                 _amb_mapa_bb(_llencar_grup, reserva, costat)
@@ -252,11 +279,13 @@ def atacar():
             allunyar(bot.fin, bot.cfg.get("zoom", {}))
             img2 = bot.fin.captura()
             # Les tropes i l'heroi que han sobreviscut tornen a la barra, i hi ha reforços: tot el que no és gris
-            restants = [s for s in llegir_barra(img2) if not bot.slot_buit(s)]
+            restants = [s for s in llegir_barra(img2) if disponible(s)]
             if restants:
                 costat2 = triar_costat(img2)
                 bot.dolents.clear()
+                t2 = time.time()
                 herois = herois + _amb_mapa_bb(_llencar_grup, restants, costat2)
+                un_cop += [(s, t2 + HABILITAT_UN_COP[s["rol"]]) for s in restants if s["rol"] in HABILITAT_UN_COP]
                 bot.log(f"   Fase 2: {len(restants)} cartes llençades pel costat {costat2}.")
             else:
                 bot.log("   No em queden tropes per a la fase 2.")

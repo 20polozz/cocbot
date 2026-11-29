@@ -1,3 +1,7 @@
+1.5.3
+- Aldea del constructor: distingeix les cartes disponibles (fons blau), les llençades amb tropes vives (fons gris, imatge en color) i les mortes (tota grisa). Ja no intenta tornar a llençar arqueres que ja són al camp.
+- Gegant boxejador: activa l'escut (habilitat d'un sol ús) uns segons després d'entrar.
+
 1.5.2
 - Aldea del constructor: quan la 1a base arriba al 100% (3 estrelles), passa a la 2a i hi llença les tropes que han sobreviscut, l'heroi i els reforços.
 - Llença les tropes molt més ràpid (abans tardava 25 s).
