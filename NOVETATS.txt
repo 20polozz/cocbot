@@ -1,3 +1,6 @@
+1.6.3
+- Reconeix bé el Gran Centinela i el Príncep dels esbirros a la pantalla de l'exèrcit (amb l'aspecte que tenen ara).
+
 1.6.2
 - Eines → Actualitzacions: quan ja tens l'última versió, també et mostra les novetats de la versió que tens.
 
