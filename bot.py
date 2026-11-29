@@ -268,8 +268,94 @@ def ha_canviat(a, b, llindar=10):
     return a.shape != b.shape or cv2.absdiff(a, b).mean() > llindar
 
 
+# ------------------------------------------------------------------ zona vermella (on no es pot llençar)
+# Quan toques on no es pot, el joc pinta de vermell TOTA la zona prohibida durant un moment.
+# La capturem i així sabem exactament on es pot llençar en aquesta base.
+zona_roja = {"mask": None, "dist": None}
+
+
+def _mascara_roja(abans, despres):
+    import cv2
+    import numpy as np
+    a = cv2.resize(abans, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA).astype(np.int16)
+    b = cv2.resize(despres, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA).astype(np.int16)
+    d = b - a
+    m = ((d[..., 2] > 22) & (d[..., 1] < 4) & (d[..., 0] < 8)).astype(np.uint8)
+    h = m.shape[0]
+    m[int(h * 0.84):] = 0
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    return m
+
+
+def aprendre_zona_roja(abans, despres, guardar=True):
+    """Si després d'un toc fallit es veu la zona vermella, la guardem per a tota la batalla."""
+    import cv2
+    import numpy as np
+    m = _mascara_roja(abans, despres)
+    frac = m.mean()
+    if frac < 0.06 or frac > 0.75:            # no és la zona vermella (o és soroll)
+        return False
+    m = cv2.dilate(m, np.ones((5, 5), np.uint8))
+    zona_roja["mask"] = m
+    zona_roja["dist"] = cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 3) / m.shape[0]
+    if guardar:
+        try:
+            d = os.path.join(BASE, "analisi", "zona_roja")
+            os.makedirs(d, exist_ok=True)
+            vis = despres.copy()
+            gran = cv2.resize(m, (vis.shape[1], vis.shape[0]), interpolation=cv2.INTER_NEAREST)
+            vis[gran > 0] = (vis[gran > 0] * 0.5 + np.array([0, 0, 255]) * 0.5).astype(np.uint8)
+            cv2.imwrite(os.path.join(d, f"{datetime.now():%H%M%S}.jpg"), cv2.resize(vis, None, fx=0.5, fy=0.5))
+            for f in sorted(os.listdir(d))[:-20]:
+                os.remove(os.path.join(d, f))
+        except Exception:
+            pass
+    return True
+
+
+def _info_zona(p):
+    """(és vermell?, distància a la zona vermella en fracció de l'alçada) d'un punt relatiu."""
+    m, dist = zona_roja["mask"], zona_roja["dist"]
+    if m is None:
+        return False, None
+    h, w = m.shape
+    x, y = min(w - 1, max(0, int(p[0] * w))), min(h - 1, max(0, int(p[1] * h)))
+    return bool(m[y, x]), float(dist[y, x])
+
+
+def sondejar_zona_roja(s):
+    """Amb una tropa seleccionada, toca l'ajuntament (segur que és prohibit) per veure tota la zona vermella."""
+    try:
+        an_nucli = estat_atac.get("nucli") or tuple(cfg["centre"])
+        triar_slot(s)
+        ref = fin.captura()
+        n0 = zona_numero(s)
+        clic(*an_nucli, jitter=0.0)
+        time.sleep(0.12)
+        despres = fin.captura()
+        if ha_canviat(zona_numero(s), n0):
+            log("   (el centre era lliure: hi ha caigut una tropa)")
+            return False
+        ok = aprendre_zona_roja(ref, despres)
+        log("   Zona vermella detectada: llenço just fora" if ok else "   (no he vist la zona vermella; provo punt per punt)")
+        return ok
+    except Exception as e:
+        log(f"   (zona vermella: {e})")
+        return False
+
+
+estat_atac = {}
+
+
 def ordenar(cands, costat, tg):
     pref = prof_bona.get(costat, 0.02)
+    if zona_roja["mask"] is not None:
+        info = {c[2]: _info_zona(c[2]) for c in cands}
+        fora = [c for c in cands if not info[c[2]][0]]
+        if fora:
+            # just fora de la zona vermella (ni a dins ni massa lluny, que potser ja és fora del mapa)
+            return sorted(fora, key=lambda c: abs(c[0] - tg) * 1.0 + abs(info[c[2]][1] - 0.025) * 12)
     return sorted(cands, key=lambda c: abs(c[0] - tg) * 1.0 + abs(c[1] - pref) * 1.5)
 
 
@@ -279,6 +365,7 @@ def llencar_tropes(s, costat, n, t0, t1):
     triar_slot(s)
     cands = candidats(costat)
     base = zona_numero(s)
+    ref = fin.captura() if zona_roja["mask"] is None else None
     posades = 0
     for i in range(max(1, n)):
         tg = t0 + (t1 - t0) * (i + 0.5) / max(1, n)
@@ -302,12 +389,16 @@ def llencar_tropes(s, costat, n, t0, t1):
                 bons.setdefault(costat, []).append(c)
                 break
             dolents.add(clau)
+            if ref is not None and zona_roja["mask"] is None:
+                if aprendre_zona_roja(ref, fin.captura()):
+                    log("   Zona vermella detectada: llenço just fora")
+                    break                       # tornem a ordenar els punts amb la zona coneguda
             if slot_buit(s):
                 return posades
         if slot_buit(s):
             break
     # si encara en queden (en tenia més de les que deia el config), les posem als punts bons
-    valids = [c for c in cands if (costat, c[0], c[1]) not in dolents]
+    valids = [c for c in ordenar(cands, costat, (t0 + t1) / 2) if (costat, c[0], c[1]) not in dolents][:16]
     k = 0
     while valids and not slot_buit(s) and k < 30:
         if k % 6 == 5 and veure("tornar"):          # la batalla s'ha acabat: prou clics
@@ -859,6 +950,9 @@ def triar_pla(an, costat):
 
 def executar_atac(costat, an, fons):
     usos_encanteri.clear()
+    zona_roja.update(mask=None, dist=None)
+    estat_atac.clear()
+    estat_atac["nucli"] = an.get("nucli")
     dolents.clear()          # la zona vermella canvia a cada base; la profunditat bona no
     bons.clear()
     # Objectiu: creuar tota la base fins al costat oposat (per al 100%), passant pel nucli
@@ -872,6 +966,10 @@ def executar_atac(costat, an, fons):
     def habilitat(s, quan):
         events.append((quan, lambda s=s: (triar_slot(s), log(f"   Habilitat: {s['nom']}"))))
 
+    primera_tropa = (slots_per_rol("drac") + slots_per_rol("globus") + slots_per_rol("tanc") +
+                     [x for x in cfg["slots"] if x.get("tipus") == "tropa" and not x.get("absent")])
+    if primera_tropa:
+        sondejar_zona_roja(primera_tropa[0])
     pla = triar_pla(an, costat)
     an["pla"] = pla["nom"]
     log(f"   Pla: {pla['text']}")

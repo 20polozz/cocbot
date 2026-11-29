@@ -1,3 +1,7 @@
+1.7.2
+- Zona vermella: abans de llençar, toca l'ajuntament amb una tropa seleccionada. El joc pinta de vermell tota la zona on no es pot llençar, el bot la captura i després llença just fora. Si no la veu, l'aprèn del primer toc fallit.
+- Guarda com ha vist la zona vermella a analisi/zona_roja (per revisar-ho).
+
 1.7.1
 - Quan s'acaba la batalla ja no es queda clicant pel mapa intentant llençar tropes.
 - No tira més encanteris dels que portes (abans podia "tirar" 6 verins tenint-ne 2).
