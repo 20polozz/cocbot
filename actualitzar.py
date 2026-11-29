@@ -258,6 +258,10 @@ def z_actualitzar():
             continue
         if rel in BOTONS and os.path.exists(desti):
             continue
+        # la IA que has entrenat tu al teu ordinador no la trepitgem
+        if rel.startswith("ia/") and os.path.exists(desti) and \
+                os.path.exists(os.path.join(BASE, *rel.split("/")[:-1], ".entrenat_local")):
+            continue
         if rel == "plantilles/cartes/etiquetes.json" and os.path.exists(desti):
             # ajuntar: les cartes que has etiquetat tu + les noves del repositori
             try:

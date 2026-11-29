@@ -108,8 +108,56 @@ def llegir_barra(img):
 
 
 # ------------------------------------------------------------------ costat més feble
-def triar_costat(img):
-    """El costat amb menys edificis a prop de la vora (on les tropes entraran amb menys resistència)."""
+_AIRE_BB = ("helicopter", "drac", "esbirro", "minion", "beta", "dragon")
+
+
+def _es_aire(slots):
+    tropes = [s for s in (slots or []) if s.get("tipus") in ("tropa", "heroi")]
+    aeries = [s for s in tropes if any(k in (s.get("id") or s.get("icona") or s.get("nom", "")).lower() for k in _AIRE_BB)]
+    return bool(tropes) and len(aeries) * 2 > len(tropes)
+
+
+def triar_costat_ia(img, slots=None):
+    """Amb la IA del constructor: el costat on les tropes trobaran menys perill pel camí cap al centre."""
+    defs = visio.detectar_bb(img)
+    if defs is None:
+        return None
+    aire = _es_aire(slots)
+    perill = {}
+    for c, (k1, k2) in COSTATS_VORA.items():
+        a, b = MAPA[k1], MAPA[k2]
+        entrada = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        total = 0.0
+        for d in defs:
+            w = visio.pes_bb(d["classe"], aire)
+            if w <= 0:
+                continue
+            dv, _ = visio.dist_segment((d["x"], d["y"]), a, b)            # a prop de la vora per on entrem
+            dc, t = visio.dist_segment((d["x"], d["y"]), entrada, CENTRE)  # al camí cap al centre
+            f = max(math.exp(-(dv / 0.22) ** 2) * 1.3, math.exp(-(dc / 0.18) ** 2) * (1.2 - 0.5 * t))
+            total += w * f
+        perill[c] = round(total, 1)
+    compte = {}
+    for d in defs:
+        compte[d["classe"]] = compte.get(d["classe"], 0) + 1
+    bot.log("   IA constructor: " + (", ".join(f"{v} {k}" for k, v in sorted(compte.items())) or "no veig defenses"))
+    bot.log("   Perill per costat: " + "  ".join(f"{c}:{v}" for c, v in perill.items()) +
+            f"  ({'tropes aèries' if aire else 'tropes de terra'})")
+    if not compte:
+        return None
+    m = min(perill.values())
+    empats = [c for c, v in perill.items() if v <= m + max(0.3, m * 0.06)]
+    return random.choice(empats)
+
+
+def triar_costat(img, slots=None):
+    """El costat més feble. Amb la IA del constructor mira les defenses; si no, els edificis a prop de la vora."""
+    try:
+        c = triar_costat_ia(img, slots)
+        if c:
+            return c
+    except Exception as e:
+        bot.log(f"   (IA del constructor: {e})")
     h, w = img.shape[:2]
     gris = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     vores = cv2.Canny(gris, 60, 160)
@@ -226,7 +274,8 @@ def atacar():
         return
     bot.estat_ui["exercit"] = [{"nom": s["nom"], "img": s["img"], "rol": s["rol"]} for s in slots]
     bot.log("   Barra: " + ", ".join(f"{s['nom']} [{s['rol']}]" for s in slots))
-    costat = triar_costat(img)
+    visio.desar_crua(img, "constructor")
+    costat = triar_costat(img, slots)
     bot.estat_ui["dany"] = 0
     bot.estat_ui["estrelles"] = 0
     bot.fase(f"Constructor: atacant pel costat {costat}")
@@ -280,8 +329,9 @@ def atacar():
             img2 = bot.fin.captura()
             # Les tropes i l'heroi que han sobreviscut tornen a la barra, i hi ha reforços: tot el que no és gris
             restants = [s for s in llegir_barra(img2) if disponible(s)]
+            visio.desar_crua(img2, "constructor")
             if restants:
-                costat2 = triar_costat(img2)
+                costat2 = triar_costat(img2, restants)
                 bot.dolents.clear()
                 t2 = time.time()
                 herois = herois + _amb_mapa_bb(_llencar_grup, restants, costat2)

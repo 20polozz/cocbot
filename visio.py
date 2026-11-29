@@ -85,7 +85,9 @@ _model_carregat = False
 PES_DEFAULT = {
     "AD": 3.0, "Inferno": 2.5, "Scattershot": 2.0, "AirSweeper": 1.5, "Eagle": 2.0,
     "monolith": 2.0, "Xbow": 1.2, "WizzTower": 0.8, "multi-archer-tower": 1.0,
-    "hidden-tesla": 0.6, "spell-tower": 0.5, "ClanCastle": 1.0,
+    "hidden-tesla": 0.6, "spell-tower": 0.5, "ClanCastle": 1.2,
+    # herois defensors: la Reina i el Centinela ataquen l'aire (el Rei i la Campiona no)
+    "QueenPad": 1.5, "WardenPad": 0.6,
 }
 # Defenses on val la pena tirar congelació
 CONGELABLES = ["Inferno", "Scattershot", "Eagle", "monolith", "AD"]
@@ -476,3 +478,73 @@ def llegir_estrelles_bb(img):
         return sum(1 for s in st[1:] if s[2] > 15 * w / 1920 and s[3] > 18 * h / 1080 and s[4] > 150 * (w / 1920) ** 2)
     except Exception:
         return None
+
+
+# ------------------------------------------------------------------ dades per entrenar millor la IA
+def desar_crua(img, tipus="principal", maxim=400):
+    """Guarda la captura SENSE dibuixos per poder reentrenar la IA amb bases de veritat."""
+    try:
+        d = os.path.join(BASE, "analisi", "dades_ia", tipus)
+        os.makedirs(d, exist_ok=True)
+        cv2.imwrite(os.path.join(d, f"{datetime.now():%Y%m%d_%H%M%S}.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 90])
+        fitxers = sorted(os.listdir(d))
+        for f in fitxers[:-maxim]:
+            try:
+                os.remove(os.path.join(d, f))
+            except OSError:
+                pass
+    except Exception:
+        pass
+
+
+# ------------------------------------------------------------------ IA de l'aldea del constructor
+FITXER_MODEL_BB = os.path.join(BASE, "ia", "bb", "model.onnx")
+_model_bb = [None, False]
+
+
+def model_bb():
+    if not _model_bb[1]:
+        _model_bb[1] = True
+        for ruta in (FITXER_MODEL_BB, FITXER_MODEL_BB[:-5] + ".pt"):
+            if os.path.exists(ruta):
+                try:
+                    _model_bb[0] = _ModelONNX(ruta) if ruta.endswith(".onnx") else _ModelPT(ruta)
+                    break
+                except Exception as e:
+                    print(f"  (No he pogut carregar la IA del constructor: {e})")
+    return _model_bb[0]
+
+
+def detectar_bb(img, conf=0.35):
+    m = model_bb()
+    if m is None:
+        return None
+    defs = m.detectar(img, conf)
+    return [d for d in defs if 0.03 < d["x"] < 0.97 and 0.04 < d["y"] < 0.86]
+
+
+def _norm(nom):
+    return nom.lower().replace("-", "_").replace(" ", "_")
+
+
+# A qui ataca cada defensa del constructor: "terra", "aire" o "tot"; i com fa de mal
+_BB_AIRE = ("air_bomb", "airbomb", "fire_cracker", "firecracker", "fire_crackers", "firecrackers", "xbow_air")
+_BB_TERRA = ("cannon", "crusher", "mortar", "lava", "guard", "xbow_ground", "giant_cannon", "double_cannon", "hidden")
+_BB_PES = {"mega_tesla": 3.0, "roaster": 3.0, "giant_cannon": 2.5, "crusher": 2.5, "lava": 2.0, "multi_mortar": 2.0,
+           "air_bomb": 2.0, "fire_cracker": 2.0, "firecracker": 2.0, "xbow": 2.0, "archer_tower": 1.5,
+           "double_cannon": 1.5, "cannon": 1.0, "guard_post": 1.2, "hidden_tesla": 1.2, "builder_hall": 1.5,
+           "wall": 0.0, "o_t_t_o": 0.0}
+
+
+def pes_bb(classe, aire):
+    n = _norm(classe)
+    if "wall" in n or "hut" in n or "storage" in n or "mine" in n or "collector" in n:
+        return 0.0
+    if any(k in n for k in _BB_AIRE) and not aire:
+        return 0.0
+    if any(k in n for k in _BB_TERRA) and aire and "tesla" not in n:
+        return 0.0
+    for k, v in _BB_PES.items():
+        if k in n:
+            return v
+    return 1.0

@@ -109,6 +109,18 @@ Si obres el Clash of Clans a **BlueStacks 5** o **LDPlayer 9** (també MEmu o No
 
 ---
 
+## 🧠 Entrenar la IA (opcional, per atacar millor)
+
+CocBot ja porta una IA que reconeix les defenses de l'aldea principal. Pots fer-la més bona, i crear la de l'aldea del constructor:
+
+1. Fes uns quants atacs amb CocBot (guarda cada base a `analisi/dades_ia` i les fa servir per entrenar).
+2. Doble clic a **`ENTRENAR_IA.bat`**.
+3. Tria **1** (principal), **2** (constructor) o **3** (les dues).
+4. Enganxa la clau gratuïta de Roboflow (https://app.roboflow.com/settings/api → *Private API Key*).
+5. Deixa-ho treballant: amb targeta NVIDIA tarda menys d'una hora; sense, unes quantes hores.
+
+Quan acaba, CocBot fa servir la IA nova sol. **Actualitzar** no la trepitja.
+
 ## 🖥️ Pantalles de CocBot
 
 | Pantalla | Contingut |

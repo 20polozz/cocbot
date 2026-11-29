@@ -1,3 +1,11 @@
+1.7.0
+- Aprèn de cada atac: guarda quin pla ha fet servir i el resultat, i a la propera base tria el pla que millor li ha anat (tenint en compte com de difícil era la base). De tant en tant prova els altres per seguir aprenent.
+- Anàlisi més completa: també compta la Reina arquera i el Gran Centinela defensors i el castell del clan.
+- Encanteris més ben repartits: guarda l'última fúria per al nucli i, si no veu bé els dracs, només congela quan hi són segur.
+- Aldea del constructor amb IA: si hi ha la IA del constructor (ENTRENAR_IA.bat -> opció 2), veu les defenses i tria el costat més fluix segons si les teves tropes són de terra o d'aire (també a la 2a fase).
+- Guarda cada base que analitza (principal i constructor) a analisi/dades_ia per poder reentrenar la IA amb bases reals teves.
+- ENTRENAR_IA.bat: entrena la IA principal (més imatges + les teves bases, model més gran) i/o la del constructor. "Actualitzar" no trepitja la IA que entrenis tu.
+
 1.6.4
 - Pla d'atac segons la base (surt al registre com "Pla: ..."):
   · escampat per tot el costat, si el costat és equilibrat;

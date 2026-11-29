@@ -747,6 +747,45 @@ def _t_objectiu(an, costat, classes):
     return visio.dist_segment((millor["x"], millor["y"]), a, b)[1]
 
 
+def _historial_plans():
+    """Atacs guardats que tenen pla i resultat."""
+    try:
+        with open(FITXER_ATACS, encoding="utf-8") as f:
+            tots = json.load(f)
+    except Exception:
+        return []
+    return [a for a in tots if a.get("pla") and a.get("dany") is not None]
+
+
+def puntuacio_plans(noms):
+    """Com de bé ha anat cada pla, descomptant la dificultat de la base.
+    Retorna {nom: (valor, vegades)}. El valor inclou un plus per als plans poc provats (per explorar)."""
+    h = _historial_plans()[-300:]
+    if len(h) < 4:
+        return {}
+    # dany esperat segons la dificultat (regressió lineal simple dany ~ perill)
+    xs = [a.get("amenaca") for a in h if a.get("amenaca") is not None]
+    if len(xs) >= 6:
+        ys = [a["dany"] for a in h if a.get("amenaca") is not None]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        vx = sum((x - mx) ** 2 for x in xs) or 1e-9
+        pend = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / vx
+        esperat = lambda a: my + pend * ((a.get("amenaca") if a.get("amenaca") is not None else mx) - mx)
+    else:
+        mitja = sum(a["dany"] for a in h) / len(h)
+        esperat = lambda a: mitja
+    n_total = len(h)
+    res = {}
+    for nom in noms:
+        dels = [a for a in h if a["pla"] == nom]
+        if not dels:
+            res[nom] = (99.0, 0)                       # mai provat: cal provar-lo
+            continue
+        resid = sum(a["dany"] - esperat(a) + (8 if a.get("estrelles") == 3 else 0) for a in dels) / len(dels)
+        res[nom] = (resid + 12 * math.sqrt(math.log(n_total + 1) / len(dels)), len(dels))
+    return res
+
+
 def triar_pla(an, costat):
     """Decideix com repartir l'atac segons on són les defenses d'aquesta base."""
     pla = {"nom": "escampat", "text": "dracs escampats per tot el costat",
@@ -787,10 +826,16 @@ def triar_pla(an, costat):
     if not any(o["nom"] == "meitat feble" for o in opcions):
         opcions.append({**pla, "pes": 2})      # el costat és equilibrat: escampar també és bona opció
     if opcions:
-        # la més justificada, però amb una mica de varietat entre les que s'hi acosten
         opcions.sort(key=lambda o: -o["pes"])
         bones = [o for o in opcions if o["pes"] >= opcions[0]["pes"] - 1]
-        pla = random.choice(bones)
+        apres = puntuacio_plans([o["nom"] for o in bones])
+        if apres:
+            # el que millor ha funcionat fins ara (tenint en compte la dificultat), provant de tant en tant els altres
+            pla = max(bones, key=lambda o: apres[o["nom"]][0] + o["pes"] * 3 + random.uniform(0, 2))
+            v, n = apres[pla["nom"]]
+            pla = {**pla, "text": pla["text"] + (f"  [après: provat {n} cops]" if n else "  [encara no provat: el provo]")}
+        else:
+            pla = random.choice(bones)
     return pla
 
 
@@ -809,6 +854,7 @@ def executar_atac(costat, an, fons):
         events.append((quan, lambda s=s: (triar_slot(s), log(f"   Habilitat: {s['nom']}"))))
 
     pla = triar_pla(an, costat)
+    an["pla"] = pla["nom"]
     log(f"   Pla: {pla['text']}")
     ultim_costat[0] = costat
     ec, e0, e1 = pla["embut"]
@@ -907,6 +953,8 @@ def fase_reactiva(an, fons, obj, inici, events, centinela, entrada=None):
             defs.append({**d, "queden": VEGADES[d["classe"]], "propera": 0})
     defs.sort(key=lambda d: PRIORITAT.index(d["classe"]))
     ult_furia_t, ult_furia_p = -99, None
+    n_furies_restants = [sum(c.get("quantitat") or 0 for c in (estat_ui.get("exercit_pantalla") or [])
+                             if c.get("id") == "furia" and c.get("categoria") == "encanteri") or 3 * len(furies)]
     ult_cong_t = -99
     gels = []                      # (x, y, moment) de les congelacions tirades
     centinela_feta = not centinela
@@ -974,9 +1022,14 @@ def fase_reactiva(an, fons, obj, inici, events, centinela, entrada=None):
 
         # Fúria a sobre dels dracs (una mica endavant), espaiades
         f = disponible(furies)
-        if f and ara - inici > 3 and ara - ult_furia_t > cfg.get("interval_furia", 8) and \
+        nucli = an.get("nucli") or tuple(cfg["centre"])
+        # l'última fúria la guardem per quan els dracs arribin al nucli (allà hi ha les defenses fortes)
+        guardar = f is not None and len(furies) == 1 and n_furies_restants[0] <= 1 and \
+            visio._d(p, nucli) > 0.20 and ara - inici < 70
+        if f and not guardar and ara - inici > 3 and ara - ult_furia_t > cfg.get("interval_furia", 8) and \
                 (ult_furia_p is None or visio._d(p, ult_furia_p) > 0.05 or ara - ult_furia_t > 13):
             tirar_encanteri(f, cap_endavant, "sobre els dracs")
+            n_furies_restants[0] -= 1
             visio.desar_encanteri(img, "FURIA", p, cap_endavant, defs)
             ult_furia_t, ult_furia_p = ara, p
             dormir(0.2)
@@ -993,7 +1046,8 @@ def fase_reactiva(an, fons, obj, inici, events, centinela, entrada=None):
                 continue
             if ara - ult_cong_t < 2.5:
                 break
-            if visio._d(p, (d["x"], d["y"])) < RADI[d["classe"]]:
+            radi = RADI[d["classe"]] * (0.7 if sense_dracs >= 3 else 1.0)   # si no els veig, més prudent
+            if visio._d(p, (d["x"], d["y"])) < radi:
                 s = disponible(congs_cc) if d["classe"] == "Eagle" else None
                 s = s or disponible(congs)
                 if s:
@@ -1168,6 +1222,7 @@ def atacar_base(r_seg, saltades):
     dormir(0.3)
     allunyar(fin, cfg.get("zoom", {}))
     img = fin.captura()
+    visio.desar_crua(img, "principal")             # per poder reentrenar la IA amb bases reals
     reconeixer_exercit(img)
     t = time.time()
     an = visio.analitzar(img, cfg)
@@ -1254,7 +1309,9 @@ def guardar_atac(an, costat, estimacio, ini, fi_rec, durada):
         estat_ui["estrelles"] = 3
     reg = {"ts": time.time(), "data": datetime.now().strftime("%Y-%m-%d"), "hora": datetime.now().strftime("%H:%M"),
            "costat": costat, "dany": dany, "estrelles": estat_ui.get("estrelles"), "or": guany["or"], "elixir": guany["elixir"],
-           "boti_base": list(an["boti"]), "valoracio": estimacio.split("  ")[0], "durada": round(durada)}
+           "boti_base": list(an["boti"]), "valoracio": estimacio.split("  ")[0], "durada": round(durada),
+           "pla": an.get("pla"), "amenaca": (an.get("costats") or {}).get(costat, {}).get("amenaca"),
+           "objectiu": objectiu()[0]}
     estat_ui["atacs"] += 1
     if dany is not None:
         estat_ui["danys"].append(dany)
