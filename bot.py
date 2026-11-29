@@ -290,6 +290,8 @@ def llencar_tropes(s, costat, n, t0, t1):
             intents += 1
             if intents > 12:
                 break
+            if intents % 6 == 0 and veure("tornar"):
+                return posades
             clic(*c[2], jitter=0.002)
             dormir(0.15)
             ara = zona_numero(s)
@@ -308,6 +310,8 @@ def llencar_tropes(s, costat, n, t0, t1):
     valids = [c for c in cands if (costat, c[0], c[1]) not in dolents]
     k = 0
     while valids and not slot_buit(s) and k < 30:
+        if k % 6 == 5 and veure("tornar"):          # la batalla s'ha acabat: prou clics
+            break
         clic(*valids[k % len(valids)][2], jitter=0.004)
         dormir(0.08)
         k += 1
@@ -400,7 +404,21 @@ def _provar_un(s, abans, costat, t, maxim):
     return False
 
 
+usos_encanteri = {}
+
+
+def maxim_usos(s):
+    """Quants encanteris d'aquesta carta portes (segons la pantalla de l'exèrcit), o None si no ho sé."""
+    cid = (s.get("icona") or s.get("id") or "").replace("_cc", "")
+    if not cid:
+        return None
+    n = sum(c.get("quantitat") or 0 for c in (estat_ui.get("exercit_pantalla") or [])
+            if c.get("id") == cid and c.get("categoria") in ("encanteri", "castell"))
+    return n or None
+
+
 def tirar_encanteri(s, punt, motiu=""):
+    usos_encanteri[id(s)] = usos_encanteri.get(id(s), 0) + 1
     triar_slot(s)
     clic(min(max(punt[0], 0.03), 0.97), min(max(punt[1], 0.1), 0.82), jitter=0.003)
     log(f"   {s['nom']} {motiu}")
@@ -840,6 +858,7 @@ def triar_pla(an, costat):
 
 
 def executar_atac(costat, an, fons):
+    usos_encanteri.clear()
     dolents.clear()          # la zona vermella canvia a cada base; la profunditat bona no
     bons.clear()
     # Objectiu: creuar tota la base fins al costat oposat (per al 100%), passant pel nucli
@@ -923,8 +942,10 @@ def executar_atac(costat, an, fons):
     # --- 3. Fase reactiva: seguir els dracs i tirar encanteris on són
     fase_reactiva(an, fons, obj, inici, events, centinela, pla["entrada"])
 
-    # Si ha quedat alguna tropa sense llençar, la tirem pel mateix costat
+    # Si ha quedat alguna tropa sense llençar, la tirem pel mateix costat (només si la batalla continua)
     for s in cfg["slots"]:
+        if veure("tornar") or estat_ui.get("dany") == 100:
+            break
         if s["tipus"] == "tropa" and not s.get("absent") and not slot_buit(s):
             log(f"   {s['nom']}: en quedaven sense llençar, les tiro ara")
             llencar_tropes(s, costat, 5, 0.2, 0.8)
@@ -968,7 +989,8 @@ def fase_reactiva(an, fons, obj, inici, events, centinela, entrada=None):
     def disponible(llista):
         for s in llista:
             if not gastat[id(s)]:
-                if slot_buit(s):
+                mx = maxim_usos(s)
+                if slot_buit(s) or (mx and usos_encanteri.get(id(s), 0) >= mx):
                     gastat[id(s)] = True
                     continue
                 return s

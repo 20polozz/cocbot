@@ -1,3 +1,7 @@
+1.7.1
+- Quan s'acaba la batalla ja no es queda clicant pel mapa intentant llençar tropes.
+- No tira més encanteris dels que portes (abans podia "tirar" 6 verins tenint-ne 2).
+
 1.7.0
 - Aprèn de cada atac: guarda quin pla ha fet servir i el resultat, i a la propera base tria el pla que millor li ha anat (tenint en compte com de difícil era la base). De tant en tant prova els altres per seguir aprenent.
 - Anàlisi més completa: també compta la Reina arquera i el Gran Centinela defensors i el castell del clan.
