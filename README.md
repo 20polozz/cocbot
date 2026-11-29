@@ -21,7 +21,7 @@ O bé: botó verd **Code → Download ZIP** d'aquesta pàgina.
 | | |
 |---|---|
 | Sistema | Windows 10 / 11 |
-| Joc | Clash of Clans a **Google Play Games per a PC** |
+| Joc | Clash of Clans a **Google Play Games per a PC**, o a **BlueStacks / LDPlayer** (sense que agafi el ratolí) |
 | Pantalla | Joc a **pantalla completa** (F11), millor 1920×1080 |
 | Idioma del joc | **Castellà** (els botons estan capturats en castellà) |
 | Programa | **Python 3** (gratuït) |
@@ -83,6 +83,22 @@ A l'aldea del constructor:
 - Si canvies d'aldea amb el vaixell mentre funciona, se n'adona sol.
 
 ---
+
+## 🖥️ Jugar amb un emulador (sense que agafi el ratolí)
+
+Amb **Google Play Games** CocBot fa servir el ratolí de veritat, i per tant no pots fer res més mentre ataca.
+
+Si obres el Clash of Clans a **BlueStacks 5** o **LDPlayer 9** (també MEmu o Nox), CocBot ho **detecta sol** i ataca per dins de l'emulador: **no mou el ratolí** i el joc pot estar en un altre escriptori de Windows o tapat per altres finestres.
+
+1. Instal·la BlueStacks 5 o LDPlayer 9 i entra al Clash of Clans amb el teu compte de Supercell.
+2. Posa la resolució de l'emulador a **1920×1080** (horitzontal).
+3. Activa l'**ADB**:
+   - **BlueStacks:** Ajustos → Avançat → **Android Debug Bridge (ADB)** activat.
+   - **LDPlayer:** Ajustos → Altres ajustos → **Depuració ADB** → *Obrir connexió local*.
+4. Obre CocBot: a dalt ha de sortir **"Joc trobat (BlueStacks)"** (o LDPlayer).
+5. Deixa el joc al poble i prem **INICIAR**. El primer cop fa una petita prova de tocs al mig del poble.
+
+> No minimitzis l'emulador (algunes versions deixen de dibuixar el joc). Pots posar-lo en un altre escriptori (Win + Ctrl + D) o deixar-lo darrere d'altres finestres.
 
 ## 🪖 El teu exèrcit
 

@@ -47,10 +47,14 @@ def fase(text):
 
 
 def _amagar():
+    if fin.adb:                      # emulador per ADB: no cal amagar res, el joc no ha d'estar al davant
+        return
     (hooks["amagar"] or amagar_consola)()
 
 
 def _mostrar():
+    if fin.adb:
+        return
     (hooks["mostrar"] or mostrar_consola)()
 escala_fixada = [None]
 FITXER_HISTORIAL = os.path.join(BASE, "analisi", "historial.json")
@@ -115,6 +119,8 @@ def num(n):
 
 
 def _on_press(k):
+    if fin.adb:                      # amb emulador pots fer servir el teclat per a altres coses
+        return
     if k == keyboard.Key.f10:
         estat["pausa"] = not estat["pausa"]
         log("|| PAUSA  (prem F10 per continuar)" if estat["pausa"] else ">> Continuo")
@@ -236,7 +242,7 @@ def triar_slot(s):
     dormir(0)
     fin.activar()
     if cfg.get("seleccio") == "tecla" and s.get("tecla"):
-        pyautogui.press(s["tecla"])
+        fin.tecla(s["tecla"])
     else:
         clicar(fin, *s["pos"], jitter=0.002)
     dormir(0.15)
@@ -445,7 +451,7 @@ def descobrir_cartes():
     cartes, pendent = {}, None
     actual = None
     for tecla, cat in TECLES:
-        pyautogui.press(tecla)
+        fin.tecla(tecla)
         time.sleep(0.28)
         ara = _barra(fin.captura())
         regs = _regions_canviades(ant, ara)
@@ -1217,7 +1223,7 @@ def bucle():
             if perdut > 25 and time.time() - ult_esc > 15:
                 log("No reconec aquesta pantalla. Premo ESC per tancar finestres emergents.")
                 fin.activar()
-                pyautogui.press("esc")
+                fin.tecla("esc")
                 ult_esc = time.time()
             if perdut > 300:
                 log("Fa 5 minuts que no reconec res. Mira què passa al joc (F12 per aturar).")
@@ -1255,8 +1261,8 @@ def mode_punts():
     for c in ["NE", "SE", "SO", "NO"]:
         print(f"  Costat {c}")
         for t, endins, p in candidats(c)[::6]:
-            pyautogui.moveTo(*fin.a_pantalla(*p), duration=0.2)
-    pyautogui.moveTo(*fin.a_pantalla(*cfg["centre"]), duration=0.4)
+            fin.moure(*fin.a_pantalla(*p), duration=0.2)
+    fin.moure(*fin.a_pantalla(*cfg["centre"]), duration=0.4)
     _mostrar()
     print("\n  Els punts han de quedar a l'herba de fora, lluny dels edificis.")
     print("  Si no et van bé, obre AJUSTAR.bat -> opció 2.")
@@ -1336,7 +1342,7 @@ def punts_ara():
         allunyar(fin, cfg.get("zoom", {}))
         for c in ["NE", "SE", "SO", "NO"]:
             for t, endins, p in candidats(c)[::6]:
-                pyautogui.moveTo(*fin.a_pantalla(*p), duration=0.15)
+                fin.moure(*fin.a_pantalla(*p), duration=0.15)
     finally:
         _mostrar()
     return {"ok": True}

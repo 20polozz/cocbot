@@ -1,3 +1,8 @@
+1.6.0
+- Emuladors (BlueStacks, LDPlayer, MEmu, Nox): si el Clash of Clans és obert en un emulador amb ADB activat, CocBot ho detecta sol i ataca per dins de l'emulador, SENSE moure el ratolí. Pots tenir el joc en un altre escriptori o tapat i fer servir l'ordinador per a altres coses.
+- Amb Google Play Games tot funciona com sempre (amb el ratolí).
+- La insígnia de dalt diu on ha trobat el joc (per exemple "Joc trobat (BlueStacks)").
+
 1.5.3
 - Aldea del constructor: distingeix les cartes disponibles (fons blau), les llençades amb tropes vives (fons gris, imatge en color) i les mortes (tota grisa). Ja no intenta tornar a llençar arqueres que ja són al camp.
 - Gegant boxejador: activa l'escut (habilitat d'un sol ús) uns segons després d'entrar.

@@ -119,6 +119,9 @@ def executar_bot():
     bot.estat["pausa"] = False
     try:
         import constructor
+        bot.fin.fixat = True
+        if bot.fin.adb:
+            bot.log(f"Joc trobat a {bot.fin.adb.nom}: ataco per dins de l'emulador. Pots fer servir el ratolí i el teclat per a altres coses.")
         bot.fin.activar()
         time.sleep(0.5)
         mode = None
@@ -134,6 +137,13 @@ def executar_bot():
             bot.log("No he pogut saber a quina aldea ets: torna al poble i prem INICIAR.")
             raise bot.Aturat
         bot.log(f"Aldea detectada: {'DEL CONSTRUCTOR' if mode == 'constructor' else 'PRINCIPAL'}")
+        if bot.fin.adb and not bot.fin.adb.calibrat:
+            bot.fase("Preparant els tocs de l'emulador")
+            if bot.fin.adb.calibrar():
+                bot.log("Tocs ràpids de l'emulador a punt (i zoom amb dos dits).")
+            else:
+                bot.log("AVÍS: faré servir tocs normals d'Android (una mica més lents) i no puc fer zoom amb dos dits.")
+                bot.log("      Abans de prémer INICIAR, allunya la vista al màxim a mà dins l'emulador.")
         while True:
             try:
                 if mode == "constructor":
@@ -153,9 +163,11 @@ def executar_bot():
         for l in traceback.format_exc().splitlines():
             bot.log("   " + l)
     finally:
+        bot.fin.fixat = False
         bot.estat_ui["en_marxa"] = False
         bot.fase("Aturat")
-        mostrar_app()
+        if not bot.fin.adb:
+            mostrar_app()
 
 
 def en_marxa():
@@ -166,7 +178,7 @@ def iniciar():
     if en_marxa():
         return {"ok": False, "missatge": "El bot ja està en marxa."}
     if not bot.fin.actualitzar():
-        return {"ok": False, "missatge": "No trobo el Clash of Clans. Obre'l (pantalla completa, F11) i torna-ho a provar."}
+        return {"ok": False, "missatge": "No trobo el Clash of Clans. Obre'l (Google Play Games a pantalla completa, o BlueStacks/LDPlayer amb ADB activat) i torna-ho a provar."}
     bot.fase("Començant...")
     bot.estat_ui["en_marxa"] = True
     fil_bot[0] = threading.Thread(target=executar_bot, daemon=True)
@@ -183,7 +195,8 @@ def pausa():
         bot.log("|| PAUSA")
     else:
         bot.log(">> Continuo")
-        threading.Thread(target=lambda: (time.sleep(0.4), amagar_app(), bot.fin.activar()), daemon=True).start()
+        if not bot.fin.adb:
+            threading.Thread(target=lambda: (time.sleep(0.4), amagar_app(), bot.fin.activar()), daemon=True).start()
     return {"ok": True, "pausa": bot.estat["pausa"]}
 
 
@@ -201,6 +214,12 @@ def estat(des_de):
         joc = bool(bot.fin.actualitzar())
     except Exception:
         pass
+    try:
+        import emulador
+        while emulador.avisos:
+            bot.log(emulador.avisos.pop(0))
+    except Exception:
+        pass
     return {
         "en_marxa": en_marxa(), "pausa": bot.estat["pausa"], "fase": e["fase"],
         "atacs": e["atacs"], "saltades": e["saltades"], "or": e["or"], "elixir": e["elixir"],
@@ -211,6 +230,7 @@ def estat(des_de):
         "objectiu": bot.cfg.get("objectiu", {"mode": "estrelles"}).get("mode", "estrelles"),
         "aldea": bot.cfg.get("aldea", "auto"),
         "joc": joc, "ia": os.path.exists(visio.FITXER_MODEL),
+        "joc_mode": bot.fin.mode if joc else None, "emulador": bool(bot.fin.adb),
         "registre": [l for l in registre if l["id"] > des_de],
     }
 

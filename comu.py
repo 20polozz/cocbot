@@ -105,13 +105,43 @@ def titols_finestres():
     return sorted({t for t in gw.getAllTitles() if t.strip()})
 
 
+class _Virtual:
+    """Substitut de la finestra quan el joc és dins d'un emulador per ADB."""
+    isMinimized = True          # així el botó flotant no surt (no hi ha finestra on posar-lo)
+    _hWnd = None
+
+    def __init__(self, nom):
+        self.title = nom
+
+
 class Finestra:
     def __init__(self, titol):
         self.titol = titol
         self.w = None
+        self.adb = None             # emulador.Dispositiu quan es juga a BlueStacks/LDPlayer...
+        self.fixat = False          # mentre el bot ataca no es canvia de mode
         self.actualitzar()
 
+    @property
+    def mode(self):
+        return self.adb.nom if self.adb else ("Google Play Games" if self.w else None)
+
     def actualitzar(self):
+        if self.fixat and self.adb:
+            return True
+        d = None
+        if not self.fixat:
+            try:
+                import emulador
+                d = emulador.trobar()
+            except Exception:
+                d = None
+        if d is not None:
+            if d is not self.adb:
+                self.adb = d
+            self.w = _Virtual(d.nom)
+            return True
+        self.adb = None
         totes = [w for w in gw.getAllWindows() if w.width > 300 and w.height > 200]
         exactes = [w for w in totes if w.title.strip() == self.titol]
         parcials = [w for w in totes if self.titol.lower() in w.title.lower()
@@ -123,6 +153,9 @@ class Finestra:
     @property
     def rect(self):
         """Zona interior del joc (sense barra de títol ni vores)."""
+        if self.adb:
+            w, h = self.adb.mida or (1920, 1080)
+            return 0, 0, w, h
         try:
             hwnd = self.w._hWnd
             r = ctypes.wintypes.RECT()
@@ -136,6 +169,8 @@ class Finestra:
         return self.w.left, self.w.top, self.w.width, self.w.height
 
     def activa(self):
+        if self.adb:
+            return True
         try:
             act = gw.getActiveWindow()
             return act is not None and act._hWnd == self.w._hWnd
@@ -144,7 +179,7 @@ class Finestra:
 
     def activar(self):
         """Porta el joc al davant (amb el truc de l'Alt perquè Windows ho permeti)."""
-        if self.activa():
+        if self.adb or self.activa():
             return
         try:
             u = ctypes.windll.user32
@@ -163,11 +198,23 @@ class Finestra:
                 pass
 
     def captura(self):
+        if self.adb:
+            for _ in range(3):
+                img = self.adb.captura()
+                if img is not None:
+                    return img
+                time.sleep(0.5)
+            raise RuntimeError("No puc fer captures de l'emulador (s'ha tancat?)")
         x, y, w, h = self.rect
         img = np.array(_sct.grab({"left": x, "top": y, "width": w, "height": h}))
         return cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
 
     def captura_zona(self, rx1, ry1, rx2, ry2):
+        if self.adb:
+            img = self.captura()
+            h, w = img.shape[:2]
+            return img[int(ry1 * h):max(int(ry1 * h) + 1, int(ry2 * h)),
+                       int(rx1 * w):max(int(rx1 * w) + 1, int(rx2 * w))].copy()
         x, y, w, h = self.rect
         zona = {"left": int(x + rx1 * w), "top": int(y + ry1 * h),
                 "width": max(1, int((rx2 - rx1) * w)), "height": max(1, int((ry2 - ry1) * h))}
@@ -181,11 +228,28 @@ class Finestra:
         x, y, w, h = self.rect
         return (sx - x) / w, (sy - y) / h
 
+    # ---- accions: amb emulador van per ADB (sense moure el ratolí)
+    def tocar(self, sx, sy):
+        if self.adb:
+            self.adb.tocar(sx, sy)
+        else:
+            pyautogui.click(sx, sy)
+
+    def tecla(self, nom):
+        if self.adb:
+            self.adb.tecla(nom)
+        else:
+            pyautogui.press(nom)
+
+    def moure(self, sx, sy, duration=0.0):
+        if not self.adb:
+            pyautogui.moveTo(sx, sy, duration=duration)
+
 
 def clicar(fin, rx, ry, jitter=0.004):
     sx, sy = fin.a_pantalla(rx + random.uniform(-jitter, jitter),
                             ry + random.uniform(-jitter, jitter))
-    pyautogui.click(sx, sy)
+    fin.tocar(sx, sy)
 
 
 _cache = {}
@@ -221,6 +285,10 @@ def buscar(petita, nom, escala):
 def allunyar(fin, zoom):
     """Zoom out al màxim amb la roda del ratolí, perquè la vista sigui sempre igual."""
     if not zoom.get("activat", True):
+        return
+    if fin.adb:
+        fin.adb.allunyar(3)
+        time.sleep(0.4)
         return
     fin.activar()
     cx, cy = fin.a_pantalla(0.5, 0.45)

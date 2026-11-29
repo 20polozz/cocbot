@@ -354,7 +354,7 @@ def bucle():
             if perdut > 25 and time.time() - ult_esc > 15:
                 bot.log("No reconec aquesta pantalla. Premo ESC.")
                 bot.fin.activar()
-                pyautogui.press("esc")
+                bot.fin.tecla("esc")
                 ult_esc = time.time()
             continue
         ult_conegut = time.time()

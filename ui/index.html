@@ -445,14 +445,14 @@ function pintarEstat(){
   const marxa=st.en_marxa, pausa=st.pausa;
   $('#dot').className='dot '+(marxa?(pausa?'groc':'verd'):'');
   $('#estatTxt').textContent=marxa?(pausa?'En pausa':'En marxa'):'Aturat';
-  $('#bJoc').className='badge '+(st.joc?'ok':'ko');$('#bJoc').textContent=st.joc?'● Joc trobat':'● Joc no trobat';
+  $('#bJoc').className='badge '+(st.joc?'ok':'ko');$('#bJoc').textContent=st.joc?(st.emulador?'● Joc trobat ('+st.joc_mode+')':'● Joc trobat'):'● Joc no trobat';
   $('#bIa').className='badge '+(st.ia?'ok':'ko');$('#bIa').textContent=st.ia?'● IA activa':'● Sense IA';
   const big=$('#bigBtn');big.classList.toggle('on',marxa);
   $('#bigTxt').innerHTML=marxa?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>ACTIU':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>INICIAR';
   $('#btnPausa').disabled=!marxa;$('#btnAturar').disabled=!marxa;$('#btnAnalitzar').disabled=marxa;
   $('#btnPausa span').textContent=pausa?'Continuar':'Pausa';
   $('#fase').textContent=marxa?st.fase:(st.atacs?'Sessió acabada':'Preparat per atacar');
-  $('#faseSub').textContent=marxa?(pausa?'Prem Continuar (o F10) per seguir.':'No toquis el ratolí. Prem F10 per veure CocBot o F12 per aturar.'):(!st.joc?'Obre el Clash of Clans a pantalla completa (F11).':(aldea==='auto'?'Detecto sol a quina aldea ets. Deixa el joc a qualsevol de les dues i prem INICIAR.':aldea==='constructor'?'Aldea del constructor: deixa el joc a l\'aldea del constructor i prem INICIAR.':(objCfg?DESC_OBJ[objCfg.mode]:'Deixa el joc al poble i prem INICIAR.')));
+  $('#faseSub').textContent=marxa?(pausa?'Prem Continuar (o F10) per seguir.':(st.emulador?'Ataca dins de l\'emulador: pots fer servir el ratolí i el teclat per a altres coses.':'No toquis el ratolí. Prem F10 per veure CocBot o F12 per aturar.')):(!st.joc?'Obre el Clash of Clans: Google Play Games a pantalla completa (F11), o BlueStacks/LDPlayer amb ADB activat.':(aldea==='auto'?'Detecto sol a quina aldea ets. Deixa el joc a qualsevol de les dues i prem INICIAR.':aldea==='constructor'?'Aldea del constructor: deixa el joc a l\'aldea del constructor i prem INICIAR.':(objCfg?DESC_OBJ[objCfg.mode]:'Deixa el joc al poble i prem INICIAR.')));
   if(st.inici&&marxa){const s=Math.floor(st.ara-st.inici);$('#temps').textContent=[s/3600,s%3600/60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')}
   $('#sAtacs').textContent=st.atacs;$('#sSalt').textContent=st.saltades;$('#sOr').textContent=curt(st.or);$('#sElx').textContent=curt(st.elixir);
   $('#sMitja').textContent=st.dany_mitja==null?'—':st.dany_mitja+'%';$('#sMillor').textContent=st.millor==null?'—':st.millor+'%';
