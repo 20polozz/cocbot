@@ -336,31 +336,47 @@ def barra_vida(s):
     """Quan una màquina de setge o un heroi és al camp, surt una barra de vida verda sobre el slot."""
     import cv2
     x, y = s["pos"]
-    c = fin.captura_zona(x - 0.029, 0.825, x + 0.029, 0.855)
+    c = fin.captura_zona(x - 0.018, 0.825, x + 0.018, 0.855)
     hsv = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)
     verd = (hsv[:, :, 0] >= 35) & (hsv[:, :, 0] <= 85) & (hsv[:, :, 1] > 110) & (hsv[:, :, 2] > 140)
     return verd.mean() > 0.1
 
 
 def llencar_setge(s, costat, t):
-    """Com una tropa més: UN clic al slot i tocar el mapa. Està llençada quan surt la barra de vida.
+    """Com una tropa més: UN clic al slot i tocar el mapa.
+    Està llençada quan la carta es torna grisa o li surt la seva barra de vida verda.
     Mai tornem a tocar el slot un cop llençada (activaria la seva habilitat i explotaria)."""
+    if slot_buit(s):
+        log(f"   {s['nom']}: la carta és grisa abans de llençar-la (no hi és?)")
+        return False
+    vida_abans = barra_vida(s)          # si ja hi ha verd (barra d'una carta del costat) no ens hi fiem
+    ref = [None]                        # com es veu la carta just després de seleccionar-la
+
+    def llencada():
+        if slot_buit(s) or (barra_vida(s) and not vida_abans):
+            return True
+        # en llençar-la la carta deixa d'estar aixecada i canvia (barra de vida, retrat...)
+        return ref[0] is not None and ha_canviat(retall_slot(s), ref[0], 14)
+
     # primer els punts on ja ha caigut algun drac (segur que són vàlids), després la resta
     previs = sorted(bons.get(costat, []), key=lambda c: abs(c[0] - t))
     cands = previs[:8] + [c for c in ordenar(candidats(costat), costat, t)
                           if (costat, c[0], c[1]) not in dolents and c not in previs][:24]
+    t0 = time.time()
     for i, c in enumerate(cands):
-        if barra_vida(s):
-            log(f"   {s['nom']} llençada")
-            return True
         if i % 6 == 0:                      # (re)seleccionar només si encara no és al camp
+            if i and llencada():
+                break
             fin.activar()
             clicar(fin, *s["pos"], jitter=0.002)
             dormir(0.4)
+            ref[0] = retall_slot(s)
         clic(*c[2])
         dormir(0.5)
-    if barra_vida(s):
-        log(f"   {s['nom']} llençada")
+        if llencada():
+            break
+    if llencada():
+        log(f"   {s['nom']} llençada ({time.time() - t0:.1f} s)")
         return True
     log(f"   {s['nom']}: no l'he pogut llençar")
     return False
@@ -715,11 +731,19 @@ def executar_atac(costat, an, fons):
         llencar_tropes(s, costat, s.get("quantitat", 5), 0.35, 0.65)
     if slots_per_rol("tanc"):
         dormir(2.5)
-    for s in slots_per_rol("globus"):
-        llencar_tropes(s, costat, s.get("quantitat", 4), 0.3, 0.7)
     for s in slots_per_rol("drac"):
+        t0 = time.time()
         n = llencar_tropes(s, costat, s.get("quantitat", 10), 0.1, 0.9)
-        log(f"   {s['nom']}: llençats escampats pel costat {costat}")
+        log(f"   {s['nom']}: {n} llençats escampats pel costat {costat} ({time.time() - t0:.1f} s)")
+    setge_ok = {}
+    for s in slots_per_rol("setge"):                 # el dirigible amb els dracs, abans dels herois
+        a, b = cfg["linies"][costat]
+        _, t = visio.dist_segment(an.get("nucli") or tuple(cfg["centre"]), a, b)
+        setge_ok[id(s)] = llencar_setge(s, costat, min(max(t, 0.2), 0.8))
+    for s in slots_per_rol("globus"):
+        t0 = time.time()
+        n = llencar_tropes(s, costat, s.get("quantitat", 4), 0.3, 0.7)
+        log(f"   {s['nom']}: {n} llençats ({time.time() - t0:.1f} s){'' if slot_buit(s) else ' -- en queden!'}")
     for s in slots_per_rol("suport"):
         llencar_tropes(s, costat, s.get("quantitat", 5), 0.3, 0.7)
     for s in slots_per_rol("heroi") + slots_per_rol("heroi_aire"):
@@ -731,10 +755,9 @@ def executar_atac(costat, an, fons):
     for s in pendents:
         if llencar_un(s, costat, 0.5) and s.get("habilitat"):
             habilitat(s, time.time() + s["habilitat"])
-    for s in slots_per_rol("setge"):
-        a, b = cfg["linies"][costat]
-        _, t = visio.dist_segment(an.get("nucli") or tuple(cfg["centre"]), a, b)
-        llencar_setge(s, costat, min(max(t, 0.2), 0.8))
+    for s in slots_per_rol("setge"):                 # segon intent si abans no ha pogut
+        if not setge_ok.get(id(s)):
+            llencar_setge(s, costat, 0.5)
 
     # --- 3. Fase reactiva: seguir els dracs i tirar encanteris on són
     fase_reactiva(an, fons, obj, inici, events, centinela, visio.mig(cfg["linies"][costat]))
@@ -742,6 +765,7 @@ def executar_atac(costat, an, fons):
     # Si ha quedat alguna tropa sense llençar, la tirem pel mateix costat
     for s in cfg["slots"]:
         if s["tipus"] == "tropa" and not s.get("absent") and not slot_buit(s):
+            log(f"   {s['nom']}: en quedaven sense llençar, les tiro ara")
             llencar_tropes(s, costat, 5, 0.2, 0.8)
 
 

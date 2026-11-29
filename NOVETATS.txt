@@ -1,3 +1,8 @@
+1.6.1
+- Dirigible (màquina de setge): abans es donava per llençat quan veia la barra verda de la carta del costat (Gran Centinela) i no el tirava mai. Ara només el dona per llençat si la seva carta canvia de veritat, i ho torna a provar si cal.
+- El dirigible es llença just després dels electrodracs.
+- El registre diu quant tarda cada grup de tropes i si n'han quedat sense llençar (per trobar què el fa lent).
+
 1.6.0
 - Emuladors (BlueStacks, LDPlayer, MEmu, Nox): si el Clash of Clans és obert en un emulador amb ADB activat, CocBot ho detecta sol i ataca per dins de l'emulador, SENSE moure el ratolí. Pots tenir el joc en un altre escriptori o tapat i fer servir l'ordinador per a altres coses.
 - Amb Google Play Games tot funciona com sempre (amb el ratolí).
