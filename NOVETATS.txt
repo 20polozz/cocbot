@@ -1,3 +1,11 @@
+1.5.1
+- Actualitzacions des del codi de GitHub (com abans): prem Actualitzar a CocBot.
+- Inclou l'aldea del constructor amb detecció automàtica d'aldea.
+
+1.5.0
+- NOU: Aldea del constructor. Tria-la al Tauler. Ataca la base que toca en dues fases:
+  tanc primer, heroi amb habilitat repetida, tropes darrere, i una carta guardada per a la 2a fase.
+
 1.4.0
 - CocBot ara és un sol programa: CocBot.exe. Ja no cal instal·lar Python!
 - La IA de defenses funciona amb OpenCV (més lleugera i ràpida, sense paquets pesats).

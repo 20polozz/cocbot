@@ -1,2 +1,6 @@
 __pycache__/
-*.zip
+analisi/
+*.nou
+CLAU_SECRETA.txt
+PUJAR_A_GITHUB/
+.desenvolupador

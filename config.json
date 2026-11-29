@@ -1,0 +1,255 @@
+{
+  "finestra": "Clash of Clans",
+  "mida_referencia": [
+    1919,
+    1079
+  ],
+  "llindar": 0.8,
+  "costat_atac": "SE",
+  "costat_aleatori": false,
+  "centre": [
+    0.5003,
+    0.4588
+  ],
+  "linies": {
+    "NE": [
+      [
+        0.8338,
+        0.4773
+      ],
+      [
+        0.5638,
+        0.1409
+      ]
+    ],
+    "SE": [
+      [
+        0.8364,
+        0.5348
+      ],
+      [
+        0.5951,
+        0.7785
+      ]
+    ],
+    "SO": [
+      [
+        0.1657,
+        0.4893
+      ],
+      [
+        0.3981,
+        0.7488
+      ]
+    ],
+    "NO": [
+      [
+        0.1657,
+        0.4449
+      ],
+      [
+        0.4247,
+        0.1344
+      ]
+    ]
+  },
+  "slots": [
+    {
+      "nom": "Rei bàrbar",
+      "rol": "embut",
+      "tipus": "heroi",
+      "tecla": "r",
+      "pos": [
+        0.6227,
+        0.9222
+      ],
+      "habilitat": 7,
+      "icona": "rei"
+    },
+    {
+      "nom": "Campiona reial",
+      "rol": "embut",
+      "tipus": "heroi",
+      "tecla": "e",
+      "pos": [
+        0.5602,
+        0.9222
+      ],
+      "habilitat": 6,
+      "icona": "campiona"
+    },
+    {
+      "nom": "Bàrbars",
+      "rol": "neteja",
+      "tipus": "tropa",
+      "tecla": "3",
+      "pos": [
+        0.2944,
+        0.9222
+      ],
+      "quantitat": 5,
+      "icona": "barbar"
+    },
+    {
+      "nom": "Globus esquelet",
+      "rol": "globus",
+      "tipus": "tropa",
+      "tecla": "2",
+      "pos": [
+        0.2319,
+        0.9222
+      ],
+      "quantitat": 4,
+      "icona": "globus_esquelet"
+    },
+    {
+      "nom": "Electrodracs",
+      "rol": "drac",
+      "tipus": "tropa",
+      "tecla": "1",
+      "pos": [
+        0.1694,
+        0.9222
+      ],
+      "quantitat": 10,
+      "icona": "electrodrac"
+    },
+    {
+      "nom": "Duc drac",
+      "rol": "heroi_aire",
+      "tipus": "heroi",
+      "tecla": "w",
+      "pos": [
+        0.4977,
+        0.9222
+      ],
+      "habilitat": 10,
+      "icona": "duc_drac"
+    },
+    {
+      "nom": "Gran Centinela",
+      "rol": "centinela",
+      "tipus": "heroi",
+      "tecla": "q",
+      "pos": [
+        0.4351,
+        0.9222
+      ],
+      "habilitat": 16,
+      "icona": "centinela"
+    },
+    {
+      "nom": "Dirigible (setge)",
+      "rol": "setge",
+      "tipus": "heroi",
+      "tecla": "z",
+      "pos": [
+        0.3648,
+        0.9222
+      ],
+      "icona": "dirigible"
+    },
+    {
+      "nom": "Fúria",
+      "rol": "furia",
+      "tipus": "encanteri",
+      "tecla": "a",
+      "pos": [
+        0.6957,
+        0.9222
+      ],
+      "quantitat": 3,
+      "icona": "furia"
+    },
+    {
+      "nom": "Congelació",
+      "rol": "congelacio",
+      "tipus": "encanteri",
+      "tecla": "s",
+      "pos": [
+        0.7582,
+        0.9222
+      ],
+      "quantitat": 5,
+      "icona": "congelacio"
+    },
+    {
+      "nom": "Congelació (castell)",
+      "rol": "congelacio_cc",
+      "tipus": "encanteri",
+      "tecla": "d",
+      "pos": [
+        0.8286,
+        0.9222
+      ],
+      "quantitat": 1,
+      "icona": "congelacio_cc"
+    }
+  ],
+  "limits": {
+    "max_atacs": 0,
+    "max_minuts": 120,
+    "pausa_entre_atacs": [
+      3,
+      7
+    ]
+  },
+  "zoom": {
+    "activat": true,
+    "passos": 25,
+    "ctrl": false
+  },
+  "seleccio": "clic",
+  "decisio": {
+    "boti_minim": 700000,
+    "percentil_maxim": 35,
+    "amenaca_maxima": 11.0,
+    "max_saltades": 20,
+    "bases_aprenentatge": 5
+  },
+  "ia": {
+    "confianca": 0.35,
+    "amplada_cami": 0.16,
+    "pesos": {}
+  },
+  "espera_embut": 1.5,
+  "mapa_vora": {
+    "esquerra": [
+      0.1329,
+      0.468
+    ],
+    "dalt": [
+      0.4924,
+      0.0371
+    ],
+    "dreta": [
+      0.8676,
+      0.5051
+    ],
+    "baix": [
+      0.5081,
+      0.8851
+    ]
+  },
+  "interval_furia": 8,
+  "ui": {
+    "sempre_visible": false
+  },
+  "actualitzacions": {
+    "repo": "20polozz/cocbot",
+    "branca": "main"
+  },
+  "objectiu": {
+    "mode": "estrelles",
+    "logros": [
+      "Mortar",
+      "Xbow",
+      "Inferno",
+      "Eagle",
+      "Scattershot",
+      "spell-tower"
+    ],
+    "logros_minim": 2
+  },
+  "aldea": "auto"
+}

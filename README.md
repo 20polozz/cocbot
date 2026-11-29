@@ -10,9 +10,9 @@ Bot d'atac automàtic per a **Clash of Clans** a PC (Google Play Games), amb int
 
 ## 📥 Descàrrega
 
-**[⬇️ Descarregar CocBot.exe](https://github.com/20polozz/cocbot/releases/latest/download/CocBot.exe)**
+**[⬇️ Descarregar CocBot (ZIP)](https://github.com/20polozz/cocbot/archive/refs/heads/main.zip)**
 
-(O a la secció **Releases** d'aquesta pàgina.)
+O bé: botó verd **Code → Download ZIP** d'aquesta pàgina.
 
 ---
 
@@ -24,24 +24,32 @@ Bot d'atac automàtic per a **Clash of Clans** a PC (Google Play Games), amb int
 | Joc | Clash of Clans a **Google Play Games per a PC** |
 | Pantalla | Joc a **pantalla completa** (F11), millor 1920×1080 |
 | Idioma del joc | **Castellà** (els botons estan capturats en castellà) |
+| Programa | **Python 3** (gratuït) |
 
 ---
 
-## 🛠️ Instal·lació
+## 🛠️ Instal·lació (només el primer cop)
 
-1. Crea una carpeta (per exemple a l'escriptori) i posa-hi **`CocBot.exe`**.
-2. Obre'l. La primera vegada crearà la icona **CocBot** a l'escriptori i els seus fitxers (`config.json`, `analisi/`, `plantilles/`) a la mateixa carpeta.
+1. **Instal·la Python**
+   - Ves a <https://www.python.org/downloads/> i clica el botó groc.
+   - ⚠️ A la primera pantalla de l'instal·lador marca **"Add python.exe to PATH"** (a baix de tot).
+   - Clica **Install Now**.
 
-> Si Windows mostra *"Windows protegió su PC"*: clica **Más información → Ejecutar de todas formas** (passa amb tots els programes nous que no són de grans empreses).
+2. **Descomprimeix CocBot**
+   - Clic dret al ZIP → **Extraer todo**. Pots posar la carpeta a l'escriptori.
 
-No cal instal·lar Python ni res més. La IA de defenses ja va dins el programa.
+3. **Instal·la CocBot**
+   - Dins la carpeta, doble clic a **`INSTALLAR.bat`** i espera el missatge **"Fet!"** (pot trigar uns minuts).
+   - Et crearà la icona **CocBot** a l'escriptori.
+
+> La IA que reconeix les defenses ja ve inclosa (`ia/model.pt`): **no cal entrenar res ni cap clau**.
 
 ---
 
 ## ▶️ Com fer-lo servir
 
 1. Obre el **Clash of Clans** a **pantalla completa (F11)** i queda't al **poble**.
-2. Obre **CocBot** (icona de l'escriptori o `CocBot.exe`).
+2. Obre **CocBot** (icona de l'escriptori o `COCBOT.bat`).
 3. Tria l'**objectiu** (veure a sota) i prem el botó gran **INICIAR**.
 4. CocBot s'amaga sol perquè no tapi el joc. **No toquis el ratolí** mentre ataca.
 
@@ -63,6 +71,16 @@ No cal instal·lar Python ni res més. La IA de defenses ja va dins el programa.
 | ⭐ **3 estrelles** | Bases on es pot fer el 100% i ataca pel costat més feble |
 | 💰 **Botí** | Bases amb molt de botí (no cal que siguin de 3 estrelles) |
 | 🏆 **Logros** | Bases amb els edificis que marquis (morters, ballestes, infernals, àguiles, catapultes...) i ataca on n'hi ha més |
+
+---
+
+## 🔨 Aldea del constructor
+
+CocBot detecta **automàticament** a quina aldea ets (principal o del constructor) i hi ataca.
+A l'aldea del constructor:
+- Ataca la base que toca (allà no es pot passar a la següent).
+- **Dues fases:** tanc primer, heroi amb l'habilitat repetida, tropes al darrere, i guarda una carta per a la 2a fase si la primera arriba al 100%.
+- Si canvies d'aldea amb el vaixell mentre funciona, se n'adona sol.
 
 ---
 
@@ -91,9 +109,7 @@ No cal instal·lar Python ni res més. La IA de defenses ja va dins el programa.
 ## 🔄 Actualitzar
 
 CocBot → **Eines → Actualitzacions → Actualitzar ara** (o l'etiqueta verda **"⬆ Nova versió"** de dalt).
-Es baixa el nou `CocBot.exe` i es reinicia sol. Es mantenen els teus ajustos, l'historial i les cartes que hagis etiquetat.
-
-*Si tenies la versió antiga (amb Python), en prémer Actualitzar es passa sola al nou `CocBot.exe`.*
+Es mantenen els teus ajustos, l'historial i les cartes que hagis etiquetat.
 
 ---
 
@@ -101,21 +117,23 @@ Es baixa el nou `CocBot.exe` i es reinicia sol. Es mantenen els teus ajustos, l'
 
 | Problema | Solució |
 |---|---|
-| *"Windows protegió su PC"* | **Más información → Ejecutar de todas formas** |
-| L'antivirus l'esborra | Afegeix la carpeta de CocBot a les excepcions de l'antivirus |
+| *"No tens Python instal·lat"* | Instal·la Python marcant **Add python.exe to PATH** i torna a obrir `INSTALLAR.bat` |
+| S'obre la Microsoft Store en lloc de Python | Configuració de Windows → *Alias de ejecución de aplicaciones* → desactiva els dos de Python |
 | *"Joc no trobat"* | Obre el Clash of Clans abans que CocBot, a pantalla completa |
-| No detecta algun botó | Eines → **Prova de botons**. Recorda: joc en **castellà** i a pantalla completa |
+| No detecta algun botó | Eines → **Prova de botons**. Si un no surt: `AJUSTAR.bat` → opció 1 (joc en un altre idioma) |
 | Llença tropes on no toca | Assegura't que el joc és a pantalla completa (F11) |
 | Una carta surt com a "desconeguda" | Pàgina **Exèrcit** → tria què és al desplegable |
-| Algun error estrany | Envia `analisi/registre.txt` i `analisi/errors_app.txt` |
+| Algun error estrany | Obre `COCBOT_AMB_CONSOLA.bat` i fes captura de l'error + `analisi/registre.txt` |
 
 ---
 
-## 📁 Fitxers de la carpeta
+## 📁 Fitxers importants
 
 | Fitxer / carpeta | Què és |
 |---|---|
-| `CocBot.exe` | El programa |
+| `INSTALLAR.bat` | Instal·la el necessari i crea la icona |
+| `COCBOT.bat` | Obre CocBot |
+| `COCBOT_AMB_CONSOLA.bat` | Obre CocBot mostrant errors |
 | `config.json` | Els teus ajustos |
-| `analisi/` | Registre, historial i imatges de les bases (és teu) |
-| `plantilles/` | Botons i cartes que reconeix (inclou les que etiquetes) |
+| `analisi/` | Registre, historial i imatges de les bases (és teu, no el comparteixis) |
+| `ia/model.pt` | La IA de defenses |

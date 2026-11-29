@@ -1,0 +1,41 @@
+COCBOT - bot d'atac per a Clash of Clans (Google Play Games, PC)
+================================================================
+© 2026 polozz. Tots els drets reservats (veure LICENSE.txt).
+AVÍS: Supercell prohibeix els bots i pot banejar el compte.
+Guia completa: https://github.com/20polozz/cocbot
+
+QUÈ NECESSITES
+  - Windows 10/11
+  - Clash of Clans a Google Play Games, a PANTALLA COMPLETA (F11), en CASTELLÀ
+  - Python 3 (https://www.python.org/downloads/) marcant "Add python.exe to PATH"
+
+INSTAL·LACIÓ (només el primer cop)
+  1. Instal·la Python (marca "Add python.exe to PATH").
+  2. Doble clic a INSTALLAR.bat i espera "Fet!".
+     Et crearà la icona "CocBot" a l'escriptori.
+  La IA de defenses ja ve inclosa: no cal entrenar res.
+
+FER-LO SERVIR
+  1. Obre el Clash of Clans a pantalla completa (F11) i queda't al poble.
+  2. Obre CocBot (icona de l'escriptori o COCBOT.bat).
+  3. Tria l'objectiu (3 estrelles / Botí / Logros) i prem INICIAR.
+  4. No toquis el ratolí mentre ataca.
+       F10 = pausa / continuar      F12 = aturar
+       Emergència: ratolí a la cantonada de DALT A L'ESQUERRA.
+       Botó flotant sobre el joc: clic = iniciar/aturar, clic dret = menú.
+
+EL TEU EXÈRCIT
+  CocBot llegeix la pantalla "Mi ejército" i sap què portes.
+  A la pàgina "Exèrcit", les cartes que no conegui surten en groc:
+  tria què són al desplegable (només un cop).
+
+ACTUALITZAR
+  CocBot -> Eines -> Actualitzacions -> Actualitzar ara.
+  Es mantenen els ajustos, l'historial i les cartes etiquetades.
+
+PROBLEMES
+  - "No tens Python": instal·la'l marcant "Add python.exe to PATH".
+  - S'obre la Microsoft Store: desactiva els "Alias de ejecución de aplicaciones" de Python.
+  - "Joc no trobat": obre el joc abans, a pantalla completa.
+  - No detecta un botó: Eines -> Prova de botons; si cal, AJUSTAR.bat -> opció 1.
+  - Errors: obre COCBOT_AMB_CONSOLA.bat i envia captura + analisi\registre.txt.
